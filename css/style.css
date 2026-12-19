@@ -126,3 +126,11 @@ details{background:var(--bg2);border-radius:12px;padding:10px 14px;margin:8px 0}
 summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
 @media (min-width:640px){ h1{font-size:2.3rem} .stage .big{font-size:3.2rem} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* isim–yüz */
+.face-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.face-cell{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.face-cell input{margin-top:8px;min-height:42px;padding:8px 10px;text-align:center}
+.face-cell.res-item{margin:0;justify-content:center}
+.face-cell svg{max-width:100%;height:auto}
+input[type=time]{padding:12px 10px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color-scheme:dark}

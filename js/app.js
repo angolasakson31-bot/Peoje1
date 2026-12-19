@@ -4,13 +4,13 @@
 
 /* ============ DEPOLAMA ============ */
 const KEY = "hafizaSarayi_v1";
-const blank = () => ({palaces:[], lists:[], sessions:[], lessons:{}, plan:{start:null, done:{}}, days:[], quickDone:false});
+const blank = () => ({palaces:[], lists:[], sessions:[], lessons:{}, plan:{start:null, done:{}}, days:[], quickDone:false, rem:{notify:false, time:"20:00", last:0}});
 let S = load();
 function load(){
   try{ const s = JSON.parse(localStorage.getItem(KEY)); return Object.assign(blank(), s||{}); }
   catch(e){ return blank(); }
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("Kaydedilemedi (depolama dolu olabilir)"); } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("Kaydedilemedi (depolama dolu olabilir)"); } clearTimeout(save._r); save._r=setTimeout(syncReminders,300); }
 
 /* ============ YARDIMCILAR ============ */
 const $ = (sel, root=document) => root.querySelector(sel);
@@ -56,6 +56,11 @@ app.addEventListener("click", e=>{
   const b = e.target.closest("[data-act]"); if(!b || !app.contains(b)) return;
   const fn = ACT[b.dataset.act]; if(fn){ e.preventDefault(); fn(b,e); }
 });
+/* aynı adrese giden linke dokununca sayfayı yeniden çiz */
+document.addEventListener("click", e=>{
+  const a=e.target.closest('a[href^="#"]'); if(!a || e.defaultPrevented) return;
+  if(a.getAttribute("href")===(location.hash||"#/")){ e.preventDefault(); router(); }
+});
 function view(html, actions={}){ ACT=actions; app.innerHTML=html; window.scrollTo(0,0); }
 
 /* kaydırma (swipe) */
@@ -79,6 +84,7 @@ const routes = [
   [/^#\/antrenman$/, train],
   [/^#\/antrenman\/kelime$/, ()=>drill("kelime")],
   [/^#\/antrenman\/sayi$/, ()=>drill("sayi")],
+  [/^#\/antrenman\/isim$/, nameDrill],
   [/^#\/bilim$/, science],
   [/^#\/plan$/, plan],
 ];
@@ -127,7 +133,7 @@ function home(){
   </div>
 
   <div class="grid2">
-    <a class="card tap" href="#/dersler"><h3>📖 Dersler</h3><small>7 kısa ders, her birinde mini test</small></a>
+    <a class="card tap" href="#/dersler"><h3>📖 Dersler</h3><small>${total} kısa ders, her birinde mini test</small></a>
     <a class="card tap" href="#/saray"><h3>🏛️ Sarayım</h3><small>${S.palaces.length} saray · ${S.lists.length} liste</small></a>
     <a class="card tap" href="#/antrenman"><h3>🎯 Antrenman</h3><small>Kelime ve sayı testleri, skorlar</small></a>
     <a class="card tap" href="#/bilim"><h3>🔬 Bilim</h3><small>Araştırmalar ne diyor?</small></a>
@@ -296,8 +302,10 @@ function palaces(){
     <div class="divider"></div>
     <h3>Yedekle</h3>
     <p class="muted">Verilerin sadece bu telefonun tarayıcısında duruyor. Telefon değiştireceksen yedek al.</p>
-    <div class="row"><button class="btn" data-act="exp">⬇ Yedeği indir</button><label class="btn" style="margin:0">⬆ Yedeği yükle<input type="file" id="imp" accept="application/json" hidden></label></div>`,
-  { add(){ const name=prompt("Sarayın adı (örn. Evim, İş yolu, Kahvehane):","Evim"); if(!name) return;
+    <div class="row"><button class="btn" data-act="exp">⬇ Yedeği indir</button><label class="btn" style="margin:0">⬆ Yedeği yükle<input type="file" id="imp" accept="application/json" hidden></label></div>
+    ${reminderCard()}`,
+  { ...reminderActions(),
+    add(){ const name=prompt("Sarayın adı (örn. Evim, İş yolu, Kahvehane):","Evim"); if(!name) return;
       const p={id:uid(),name:name.trim().slice(0,40),loci:[]}; S.palaces.push(p); save(); location.hash="#/saray/"+p.id; },
     exp(){ const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}); const a=document.createElement("a");
       a.href=URL.createObjectURL(blob); a.download="hafiza-sarayi-yedek-"+todayKey()+".json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); } });
@@ -425,13 +433,14 @@ function walk(kind,id,test){
 
 /* ============ ANTRENMAN ============ */
 function train(){
-  const w=S.sessions.filter(s=>s.type==="kelime"&&!s.quick), d=S.sessions.filter(s=>s.type==="sayi");
+  const w=S.sessions.filter(s=>s.type==="kelime"&&!s.quick), d=S.sessions.filter(s=>s.type==="sayi"), nm=S.sessions.filter(s=>s.type==="isim");
   const avg=(arr)=>arr.length?Math.round(arr.reduce((a,s)=>a+s.ord/s.n,0)/arr.length*100):null;
   const base=w.filter(s=>s.mode==="yok"), pal=w.filter(s=>s.mode==="saray");
   view(`<h1>Antrenman</h1>
     <p class="muted">Bilimsel bir karşılaştırma için önce <b>yöntemsiz</b> bir ölçüm yap, sonra aynı testi <b>sarayınla</b> tekrarla. Farkı kendin gör.</p>
     <a class="card tap" href="#/antrenman/kelime"><h3>🔤 Kelime listesi</h3><small>Rastgele somut kelimeleri sırasıyla ezberle</small></a>
     <a class="card tap" href="#/antrenman/sayi"><h3>🔢 Sayı dizisi</h3><small>Şekil sistemiyle rakamları ezberle</small></a>
+    <a class="card tap" href="#/antrenman/isim"><h3>🙂 İsim–yüz</h3><small>Yüzlere isim bağla, sonra karışık sırada hatırla</small></a>
     <a class="card tap" href="#/plan"><h3>📅 6 haftalık plan</h3><small>${S.plan.start?"Devam ediyor":"Henüz başlamadın"}</small></a>
     <h2 style="margin-top:22px">İstatistiklerin</h2>
     <div class="grid2">
@@ -439,14 +448,16 @@ function train(){
       <div class="card stat"><b>${avg(pal)??"–"}${pal.length?"%":""}</b><small>Sarayla ort. (kelime, sıralı)</small></div>
       <div class="card stat"><b>${w.length?Math.max(...w.map(s=>s.ord)):"–"}</b><small>En iyi kelime (sıralı)</small></div>
       <div class="card stat"><b>${d.length?Math.max(...d.map(s=>s.ord)):"–"}</b><small>En iyi rakam (sıralı)</small></div>
+      <div class="card stat"><b>${nm.length?Math.max(...nm.map(s=>s.ord)):"–"}</b><small>En iyi isim–yüz</small></div>
+      <div class="card stat"><b>${S.sessions.filter(s=>!s.quick).length}</b><small>Toplam deneme</small></div>
     </div>
     <div class="card" style="margin-top:14px"><h3>Son denemeler</h3>${chart(S.sessions.filter(s=>!s.quick).slice(-20))}
-      <p class="muted" style="font-size:.85rem;margin-bottom:0"><span style="color:var(--muted)">●</span> yöntemsiz &nbsp; <span style="color:var(--gold)">●</span> sarayla · kelime &nbsp; <span style="color:var(--teal)">●</span> sayı · % doğru sırada</p></div>`);
+      <p class="muted" style="font-size:.85rem;margin-bottom:0"><span style="color:var(--muted)">●</span> yöntemsiz &nbsp; <span style="color:var(--gold)">●</span> sarayla · kelime &nbsp; <span style="color:var(--teal)">●</span> sayı &nbsp; <span style="color:var(--green)">●</span> isim · % doğru</p></div>`);
 }
 function chart(ss){
   if(ss.length<2) return `<p class="muted">Grafik için en az 2 deneme yap.</p>`;
   const W=320,H=150,pad=24, x=i=>pad+i*(W-2*pad)/(ss.length-1), y=v=>H-pad-v*(H-2*pad);
-  const col=s=>s.type==="sayi"?"var(--teal)":s.mode==="yok"?"#a8a3c7":"var(--gold)";
+  const col=s=>s.type==="sayi"?"var(--teal)":s.type==="isim"?"var(--green)":s.mode==="yok"?"#a8a3c7":"var(--gold)";
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Son denemelerin doğru oranı">
     ${[0,.5,1].map(v=>`<line x1="${pad}" x2="${W-pad}" y1="${y(v)}" y2="${y(v)}" stroke="#3a3770" stroke-dasharray="3 4"/><text x="2" y="${y(v)+4}" fill="#a8a3c7" font-size="10">${v*100}</text>`).join("")}
     <polyline fill="none" stroke="#3a3770" stroke-width="1.5" points="${ss.map((s,i)=>x(i)+","+y(s.ord/s.n)).join(" ")}"/>
@@ -570,9 +581,9 @@ function drill(type){
 const PLAN_WEEKS = [
   ["Ders 1–2'yi oku, ilk sarayına 10 durak ekle", "Kelime testi: 10 kelime, sarayla", "Ders 3–4: görüntüler ve yerleştirme", "Kelime testi: 10 kelime + sarayı tersten yürü", "Yöntemsiz ölçüm: 10 kelime (karşılaştırma için)", "Gerçek bir alışveriş listesini sarayına koy", "Serbest: dünkü listeyi test modunda tekrar et"],
   ["Ders 5: test ve tekrar", "Kelime testi: 15 kelime", "İkinci bir saray kur (iş yolu, kahvehane…)", "Kelime testi: 15 kelime, ikinci sarayla", "Ders 6: sayılar — şekil tablosunu ezberle", "Sayı testi: 10 rakam", "Bekleyen tekrarlarını yap"],
-  ["Sayı testi: 20 rakam", "Kelime testi: 20 kelime", "Sarayını 20 durağa çıkar", "Sayı testi: 20 rakam, 6 sn hızla", "Kelime testi: 20 kelime, 5 sn hızla", "Ders 7: gerçek hayat", "Bir konuşmanın/konunun ana fikirlerini saraya koy"],
-  ["Kelime testi: 20 kelime, 3 sn hızla", "Sayı testi: 30 rakam", "Soyut kelimeleri sembollere çevirme pratiği (5 kelime)", "Kelime testi: 30 kelime", "Sayı testi: 30 rakam", "Bekleyen tekrarlarını yap", "Serbest gün: sarayını tersten yürü"],
-  ["Kelime testi: 30 kelime", "Sayı testi: 40 rakam", "Üçüncü saray kur", "Kelime testi: 30 kelime, 3 sn", "Bir telefon numarası ve 5 isim ezberle", "Sayı testi: 40 rakam, 6 sn", "Bekleyen tekrarlarını yap"],
+  ["Sayı testi: 20 rakam", "Kelime testi: 20 kelime", "Sarayını 20 durağa çıkar", "Sayı testi: 20 rakam, 6 sn hızla", "Kelime testi: 20 kelime, 5 sn hızla", "Ders 7–8: gerçek hayat ve isimler", "Bir konuşmanın/konunun ana fikirlerini saraya koy"],
+  ["Kelime testi: 20 kelime, 3 sn hızla", "Sayı testi: 30 rakam", "Soyut kelimeleri sembollere çevirme pratiği (5 kelime)", "Kelime testi: 30 kelime", "Sayı testi: 30 rakam", "Ders 9: konuşma ve sınav + bekleyen tekrarlar", "Serbest gün: sarayını tersten yürü"],
+  ["Kelime testi: 30 kelime", "Sayı testi: 40 rakam", "Üçüncü saray kur", "Kelime testi: 30 kelime, 3 sn", "İsim–yüz testi: 8 kişi + bir telefon numarası ezberle", "Sayı testi: 40 rakam, 6 sn", "Bekleyen tekrarlarını yap"],
   ["Kelime testi: 30 kelime", "Sayı testi: 40 rakam", "Kalıcı bir bilgi listesi kur (sınav/iş)", "Kelime testi: 30 kelime, 3 sn", "Sayı testi: 40 rakam", "Yöntemsiz ölçümü tekrarla — farkı gör", "🎉 Final: tüm listelerini test et"]
 ];
 function planDayInfo(){
@@ -623,8 +634,221 @@ function science(){
     <p class="muted" style="font-size:.85rem">Bu site eğitim amaçlıdır. Bulgular çoğunlukla sağlıklı yetişkinlerle, laboratuvar koşullarında elde edilmiştir.</p>`);
 }
 
+/* ============ İSİM–YÜZ ============ */
+/* Basit, çizimle üretilen yüzler: her yüz birkaç belirgin özellik taşır */
+const FACE = {
+  skin:["#f6d3b3","#e8b48f","#c98e64","#9b6542","#6b4428"],
+  hair:[["#1d1a1a","siyah"],["#4a2e1c","kahverengi"],["#8a5a2b","kestane"],["#e0bb5c","sarı"],["#c2502f","kızıl"],["#a7a7a7","gri"]],
+  style:["kısa","uzun","kıvırcık","kel","topuz","kâkül"],
+  bg:["#3b2f7a","#24506b","#5b2c55","#2f5d45","#6b4a1f","#463a8a","#1f4f5f"],
+  shirt:["#4fd1c5","#e9b949","#ff7a7a","#6ee7a0","#8f86ff","#f0f0f0","#ff9f43"],
+  hat:[["#ff7a7a","kırmızı bere"],["#4fd1c5","turkuaz kasket"],["#e9b949","sarı bere"]]
+};
+const rndOf = a => a[Math.floor(Math.random()*a.length)];
+function makeFace(){
+  const f={ skin:rndOf(FACE.skin), hair:rndOf(FACE.hair), style:rndOf(FACE.style), bg:rndOf(FACE.bg), shirt:rndOf(FACE.shirt),
+    glasses: Math.random()<.35 ? rndOf(["yuvarlak","kare"]) : "",
+    fhair: Math.random()<.35 ? rndOf(["bıyık","sakal"]) : "",
+    hat: Math.random()<.2 ? rndOf(FACE.hat) : null,
+    brows: Math.random()<.3 ? "gür" : "",
+    extra: Math.random()<.4 ? rndOf(["çil","ben","küpe"]) : "" };
+  if(f.hat && (f.style==="topuz"||f.style==="kıvırcık")) f.style="kısa";
+  const feats=[];
+  if(f.hat) feats.push(f.hat[1]);
+  if(f.glasses) feats.push(f.glasses+" gözlük");
+  if(f.fhair) feats.push(f.hair[1]+" "+f.fhair);
+  if(f.style==="kel") feats.push("kel kafa");
+  else if(!f.hat) feats.push(({kısa:"kısa",uzun:"uzun",kıvırcık:"kıvırcık",topuz:"topuzlu",kâkül:"kâküllü"})[f.style]+" "+f.hair[1]+" saç");
+  if(f.brows) feats.push("gür kaşlar");
+  if(f.extra) feats.push(({çil:"yanaklarda çiller",ben:"yanakta ben",küpe:"altın küpe"})[f.extra]);
+  f.feats=feats; f.sig=[f.hat&&f.hat[1],f.glasses,f.fhair,f.style,f.hair[1],f.brows,f.extra].join("|");
+  return f;
+}
+function faceSVG(f, size=180){
+  const H=f.hair[0], sk=f.skin, ink="#2a1d1d";
+  const top = {
+    kısa:`<path d="M32 56 Q30 24 60 24 Q90 24 88 56 Q84 38 60 38 Q36 38 32 56Z" fill="${H}"/>`,
+    uzun:`<path d="M32 56 Q30 24 60 24 Q90 24 88 56 Q84 38 60 38 Q36 38 32 56Z" fill="${H}"/>`,
+    kâkül:`<path d="M32 58 Q28 22 60 22 Q92 22 88 58 L86 48 Q74 50 60 46 Q46 50 34 48Z" fill="${H}"/>`,
+    topuz:`<circle cx="60" cy="18" r="11" fill="${H}"/><path d="M32 56 Q30 26 60 26 Q90 26 88 56 Q84 40 60 40 Q36 40 32 56Z" fill="${H}"/>`,
+    kıvırcık:[[36,40],[44,30],[54,25],[66,25],[76,30],[84,40],[32,52],[88,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="${H}"/>`).join(""),
+    kel:`<path d="M31 58 Q31 48 35 46 L36 60Z M89 58 Q89 48 85 46 L84 60Z" fill="${H}"/>`
+  }[f.style];
+  const back = f.style==="uzun" ? `<path d="M30 52 Q26 104 38 110 L82 110 Q94 104 90 52Z" fill="${H}"/>` : "";
+  const hat = !f.hat ? "" : f.hat[1].includes("kasket")
+    ? `<path d="M30 50 Q30 20 60 20 Q90 20 90 50Z" fill="${f.hat[0]}"/><path d="M58 46 Q84 42 102 50 Q84 54 58 50Z" fill="${f.hat[0]}" stroke="#0003"/>`
+    : `<path d="M30 52 Q30 16 60 16 Q90 16 90 52Z" fill="${f.hat[0]}"/><rect x="29" y="44" width="62" height="9" rx="4" fill="${f.hat[0]}" stroke="#0003"/><circle cx="60" cy="14" r="5" fill="${f.hat[0]}"/>`;
+  const bw = f.brows ? 5 : 2.4;
+  const glasses = f.glasses==="yuvarlak"
+    ? `<g fill="none" stroke="${ink}" stroke-width="2.2"><circle cx="49" cy="61" r="8"/><circle cx="71" cy="61" r="8"/><path d="M57 61h6"/></g>`
+    : f.glasses==="kare" ? `<g fill="none" stroke="${ink}" stroke-width="2.6"><rect x="40" y="54" width="17" height="13" rx="2"/><rect x="63" y="54" width="17" height="13" rx="2"/><path d="M57 60h6"/></g>` : "";
+  const fh = f.fhair==="sakal" ? `<path d="M33 64 Q34 100 60 100 Q86 100 87 64 Q82 90 60 90 Q38 90 33 64Z" fill="${H}"/><path d="M50 78 Q60 73 70 78 Q60 81 50 78Z" fill="${H}"/>`
+    : f.fhair==="bıyık" ? `<path d="M48 78 Q60 71 72 78 Q60 82 48 78Z" fill="${H}"/>` : "";
+  const extra = f.extra==="çil" ? [[44,72],[48,75],[41,76],[76,72],[72,75],[79,76]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.2" fill="#8a4b2a"/>`).join("")
+    : f.extra==="ben" ? `<circle cx="75" cy="76" r="2" fill="#3a2318"/>`
+    : f.extra==="küpe" ? `<circle cx="33" cy="74" r="3.5" fill="#e9b949"/><circle cx="87" cy="74" r="3.5" fill="#e9b949"/>` : "";
+  return `<svg viewBox="0 0 120 130" width="${size}" height="${size*130/120}" role="img" aria-label="Çizim yüz: ${esc(f.feats.join(", "))}" style="display:block;margin:0 auto">
+    <rect width="120" height="130" rx="18" fill="${f.bg}"/>${back}
+    <path d="M14 130 Q60 92 106 130Z" fill="${f.shirt}"/><rect x="52" y="86" width="16" height="16" fill="${sk}"/>
+    <circle cx="33" cy="64" r="7" fill="${sk}"/><circle cx="87" cy="64" r="7" fill="${sk}"/>
+    <ellipse cx="60" cy="62" rx="27" ry="32" fill="${sk}"/>${top}${hat}
+    <path d="M42 51 L55 50 M65 50 L78 51" stroke="${f.style==="kel"||f.hair[1]==="gri"?ink:H}" stroke-width="${bw}" stroke-linecap="round"/>
+    <circle cx="49" cy="61" r="3" fill="${ink}"/><circle cx="71" cy="61" r="3" fill="${ink}"/>${glasses}
+    <path d="M60 63 Q56 72 61 73" fill="none" stroke="#0005" stroke-width="2" stroke-linecap="round"/>
+    <path d="M51 82 Q60 88 69 82" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>${fh}${extra}
+  </svg>`;
+}
+
+function nameDrill(){
+  const D={n:5, pace:8, hint:true, distract:true, people:[], i:0, order:[]};
+  function cfg(){
+    view(`<a href="#/antrenman" class="muted">← Antrenman</a>
+      <h1>İsim–yüz</h1>
+      <p class="muted">Her kişide: <b>1)</b> yüzde dikkat çeken özelliği bul, <b>2)</b> ismi bir görüntüye çevir, <b>3)</b> ikisini bir sahnede birleştir. Hatırlarken yüzler <b>karışık sırada</b> gelir. <a href="#/ders/8">Ders 8</a></p>
+      <label>Kaç kişi?</label>
+      <div class="chips">${[5,8,10,15].map(c=>`<button class="chip ${D.n===c?"on":""}" data-act="n" data-v="${c}">${c}</button>`).join("")}</div>
+      <label>Her kişi için süre</label>
+      <div class="chips">${[5,8,12,0].map(v=>`<button class="chip ${D.pace===v?"on":""}" data-act="pace" data-v="${v}">${v?v+" sn":"Kendi hızım"}</button>`).join("")}</div>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" id="hn" ${D.hint?"checked":""} style="width:22px;height:22px"> İpuçlarını göster (özellik + isim görüntüsü)</label>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" id="dis" ${D.distract?"checked":""} style="width:22px;height:22px"> 30 sn dikkat dağıtıcı ara</label>
+      <button class="btn primary block" data-act="start" style="margin-top:16px">Başla</button>`,
+    { n(b){ keep(); D.n=+b.dataset.v; cfg(); }, pace(b){ keep(); D.pace=+b.dataset.v; cfg(); }, start(){ keep(); begin(); } });
+    function keep(){ const h=$("#hn"); if(h) D.hint=h.checked; const c=$("#dis"); if(c) D.distract=c.checked; }
+  }
+  function begin(){
+    const names=pick(DATA.names,D.n), seen=new Set(); D.people=[];
+    for(const nm of names){ let f, guard=0; do{ f=makeFace(); }while(seen.has(f.sig) && guard++<30); seen.add(f.sig); D.people.push({...nm, face:f}); }
+    D.i=0; study();
+  }
+  function study(){
+    const p=D.people[D.i], feat=rndOf(p.face.feats);
+    view(`<div class="spread"><a href="#/antrenman" class="muted">← Çık</a><small class="muted">Tanışma</small></div>
+      <div class="progress" style="margin:10px 0"><i style="width:${(D.i+1)/D.n*100}%"></i></div>
+      <div class="stage" style="min-height:auto;padding-top:8px">
+        <div class="counter">${D.i+1} / ${D.n}</div>
+        ${faceSVG(p.face,190)}
+        <div class="big" style="margin-top:.3em">${esc(p.n)}</div>
+        ${D.hint?`<p class="hint">👀 Dikkat çeken: <b>${esc(feat)}</b><br>🖼️ İsim görüntüsü: <b>${esc(p.i)}</b><br><small>Sahne kur: ${esc(p.i)} ile ${esc(feat)} etkileşsin — abart, hareket ettir.</small></p>`
+          :`<p class="hint">Özelliği bul, ismi görüntüye çevir, ikisini birleştir.</p>`}
+        ${D.pace?`<div class="timer-ring" id="tm">${D.pace}</div>`:""}
+      </div>
+      <button class="btn ${D.pace?"ghost":"primary"} block" data-act="next">${D.i<D.n-1?"Sonraki kişi →":"Bitti"}</button>`,
+    { next(){ advance(); } });
+    if(D.pace){ let t=D.pace; every(()=>{ t--; const el=$("#tm"); if(el) el.textContent=t; if(t<=0) advance(); },1000); }
+  }
+  function advance(){ clearTimers(); if(D.i<D.n-1){ D.i++; study(); } else (D.distract?distract():recall()); }
+  function distract(){
+    let t=30, n=200+Math.floor(Math.random()*50);
+    view(`<h2>Kısa ara</h2><p class="muted">Kısa süreli belleği temizlemek için 6'şar geri say.</p>
+      <div class="stage" style="min-height:30dvh"><div class="big" id="dn">${n}</div><button class="btn" data-act="m">−6</button><p class="timer-ring" id="tm">30</p></div>
+      <button class="btn ghost block" data-act="skip">Atla</button>`,
+    { m(){ n-=6; $("#dn").textContent=n; }, skip(){ clearTimers(); recall(); } });
+    every(()=>{ t--; const el=$("#tm"); if(el) el.textContent=t; if(t<=0){ clearTimers(); recall(); } },1000);
+  }
+  function recall(){
+    D.order=shuffle(D.people.map((_,i)=>i));
+    view(`<h2>Kim kimdi?</h2><p class="muted">Yüzler karışık sırada. Önce özelliğe bak — orada hangi görüntü vardı?</p>
+      <div class="face-grid">${D.order.map((pi,k)=>`<div class="face-cell">${faceSVG(D.people[pi].face,110)}
+        <input type="text" id="r${k}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="İsim" aria-label="${k+1}. yüzün ismi"></div>`).join("")}</div>
+      <button class="btn primary block" data-act="check" style="margin-top:12px">Kontrol et</button>`,
+    { check(){ result(D.order.map((_,k)=>$("#r"+k).value)); } });
+    enterToNext();
+  }
+  function result(ans){
+    const rows=D.order.map((pi,k)=>({p:D.people[pi], got:ans[k], ok:same(ans[k],D.people[pi].n)}));
+    const k=rows.filter(r=>r.ok).length;
+    S.sessions.push({type:"isim",mode:"saray",n:D.n,ord:k,any:k,date:Date.now()}); save(); markActive();
+    view(`<div class="stage" style="min-height:auto"><div class="score">${k}/${D.n}</div>
+      <p>${k===D.n?"Kusursuz! Herkesi tanıdın.":k>=D.n*.6?"Güzel. Kaçırdıkların için daha abartılı bir sahne kur.":"İsimler en zor türdür. İpuçlarını açık tutup tekrar dene."}</p></div>
+      <div class="face-grid">${rows.map(r=>`<div class="face-cell res-item ${r.ok?"ok":"no"}" style="display:block">${faceSVG(r.p.face,90)}
+        <b>${esc(r.p.n)}</b>${r.ok?"":`<br><small class="muted">(${esc(r.got||"boş")})</small><br><small>${esc(r.p.i)} + ${esc(r.p.face.feats[0])}</small>`}</div>`).join("")}</div>
+      <div class="row" style="margin-top:12px"><button class="btn primary" style="flex:1" data-act="again">Tekrar</button><a class="btn" style="flex:1" href="#/antrenman">İstatistikler</a></div>`,
+    { again(){ cfg(); } });
+  }
+  cfg();
+}
+
+/* ============ HATIRLATMALAR ============ */
+const canNotify = () => "Notification" in window && "serviceWorker" in navigator;
+const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+function reminderCard(){
+  const due=dueLists().length, next=S.lists.length?Math.min(...S.lists.map(l=>l.due)):null;
+  const perm = canNotify() ? Notification.permission : "yok";
+  const notifyOn = S.rem.notify && perm==="granted";
+  return `<div class="divider"></div>
+    <h3 id="hatirlatma">🔔 Hatırlatma</h3>
+    <p class="muted">${due?`<b style="color:var(--gold)">${due} liste şimdi tekrar bekliyor.</b>`:next?`Sıradaki tekrar: <b>${fmtDue(next)}</b>.`:"Henüz liste yok; liste ezberlediğinde tekrar zamanları burada görünür."}</p>
+    <div class="card">
+      <b>Günlük takvim hatırlatması</b> <span class="tag">her telefonda çalışır</span>
+      <p class="muted" style="font-size:.92rem">Takvimine her gün aynı saatte bir hatırlatma eklenir. Bildirime dokununca site açılır; tekrarı bekleyen listeler ana sayfada seni bekler.</p>
+      <div class="row"><input type="time" id="rt" value="${esc(S.rem.time)}" style="flex:0 0 150px;width:150px" aria-label="Hatırlatma saati"><button class="btn primary" style="flex:1" data-act="ics">📅 Takvimime ekle</button></div>
+    </div>
+    <div class="card">
+      <b>Uygulama bildirimi</b> <span class="tag">deneysel</span>
+      <p class="muted" style="font-size:.92rem">Tekrar zamanı gelince bildirim ve uygulama simgesinde sayı gösterir. Tarayıcılar arka planda çalışmayı sınırladığı için her zaman zamanında gelmeyebilir — takvim hatırlatması daha güvenilirdir.
+      ${isIOS()&&!isStandalone()?"<br><b>iPhone:</b> Bildirimler için önce Paylaş → <b>Ana Ekrana Ekle</b> ile siteyi uygulama gibi kur, sonra oradan aç.":""}</p>
+      ${perm==="yok"?`<p class="muted" style="margin:0">Bu tarayıcı bildirimleri desteklemiyor.</p>`
+        : perm==="denied"?`<p class="muted" style="margin:0">Bildirim izni reddedilmiş. Tarayıcı ayarlarından bu site için izni açabilirsin.</p>`
+        : notifyOn?`<div class="row"><span style="flex:1;color:var(--green)">✓ Bildirimler açık</span><button class="btn small" data-act="ntest">Dene</button><button class="btn small ghost" data-act="noff">Kapat</button></div>`
+        : `<button class="btn block" data-act="non">🔔 Bildirimleri aç</button>`}
+    </div>`;
+}
+function reminderActions(){
+  const rerender = ()=>{ router(); setTimeout(()=>{ const h=$("#hatirlatma"); if(h) h.scrollIntoView(); },0); };
+  return {
+    ics(){ const t=($("#rt").value||"20:00"); S.rem.time=t; save(); downloadICS(t); },
+    async non(){
+      try{ const p=await Notification.requestPermission(); if(p!=="granted"){ toast("İzin verilmedi"); rerender(); return; }
+        S.rem.notify=true; save(); await registerPeriodic(); toast("Bildirimler açıldı"); rerender();
+      }catch(e){ toast("Bildirim açılamadı"); }
+    },
+    noff(){ S.rem.notify=false; save(); rerender(); },
+    async ntest(){ const ok=await notify("Hafıza Sarayı","Bildirimler çalışıyor. Tekrar zamanı gelince böyle haber vereceğim."); if(!ok) toast("Bildirim gösterilemedi"); }
+  };
+}
+function downloadICS(time){
+  const [hh,mm]=time.split(":").map(n=>String(+n||0).padStart(2,"0"));
+  const d=new Date(), ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const url=location.href.split("#")[0];
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Hafiza Sarayi//TR","CALSCALE:GREGORIAN","BEGIN:VEVENT",
+    "UID:hafiza-sarayi-gunluk-"+uid()+"@hafiza-sarayi","DTSTAMP:"+stamp,`DTSTART:${ymd}T${hh}${mm}00`,"DURATION:PT15M","RRULE:FREQ=DAILY",
+    "SUMMARY:🏛️ Hafıza Sarayı: 15 dakika antrenman","DESCRIPTION:Tekrar zamanı gelen listelerini test et ve günün görevini yap. "+url,"URL:"+url,
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Hafıza Sarayı zamanı","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));
+  a.download="hafiza-sarayi-hatirlatma.ics"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("Dosyayı aç ve takvime ekle");
+}
+async function notify(title, body){
+  if(!canNotify() || Notification.permission!=="granted") return false;
+  try{ const reg=await navigator.serviceWorker.getRegistration(); if(reg){ await reg.showNotification(title,{body, icon:"icons/icon-192.png", badge:"icons/icon-192.png", tag:"hs-due", data:{url:"./#/"}}); return true; }
+    new Notification(title,{body, icon:"icons/icon-192.png"}); return true; }catch(e){ return false; }
+}
+async function registerPeriodic(){
+  try{ const reg=await navigator.serviceWorker.ready; if(!("periodicSync" in reg)) return;
+    const st=await navigator.permissions.query({name:"periodic-background-sync"}); if(st.state!=="granted") return;
+    await reg.periodicSync.register("hs-due",{minInterval:6*36e5}); }catch(e){}
+}
+/* Tekrar durumunu dışarıya yansıt: uygulama simgesi sayısı, SW için özet, sayfa açıkken zamanlayıcı */
+let remTimer=null;
+function syncReminders(){
+  const due=dueLists().length;
+  try{ if("setAppBadge" in navigator){ due ? navigator.setAppBadge(due).catch(()=>{}) : navigator.clearAppBadge().catch(()=>{}); } }catch(e){}
+  try{ if("caches" in window) caches.open("hs-meta").then(c=>c.put("meta.json", new Response(JSON.stringify({dues:S.lists.map(l=>l.due), notify:!!S.rem.notify}),{headers:{"Content-Type":"application/json"}}))).catch(()=>{}); }catch(e){}
+  clearTimeout(remTimer);
+  if(!S.rem.notify || !S.lists.length) return;
+  const next=Math.min(...S.lists.map(l=>l.due)), wait=next-Date.now();
+  if(wait>0 && wait<2*DAY) remTimer=setTimeout(()=>{ if(document.hidden) notify("Tekrar zamanı 🏛️", dueLists().length+" liste seni bekliyor. Hatırlamak için dokun."); syncReminders(); }, Math.min(wait+1000, 2147483000));
+}
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ renderStreak(); syncReminders(); } });
+
 /* ============ BAŞLAT ============ */
 renderStreak();
 router();
-if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){
+  navigator.serviceWorker.register("sw.js").then(()=>{ if(S.rem.notify) registerPeriodic(); }).catch(()=>{});
+}
+syncReminders();
 })();

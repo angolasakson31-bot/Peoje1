@@ -45,6 +45,9 @@ DATA.sources = {
   mcdaniel: {t:"McDaniel & Einstein (1986) — Bizarre imagery as an effective memory aid: The importance of distinctiveness. JEP:LMC 12(1)", u:"https://profiles.wustl.edu/en/publications/bizarre-imagery-as-an-effective-memory-aid-the-importance-of-dist/"},
   roediger: {t:"Roediger & Karpicke (2006) — Test-enhanced learning. Psychological Science 17(3)", u:"https://pubmed.ncbi.nlm.nih.gov/16507066/"},
   cepeda: {t:"Cepeda ve ark. (2008) — Spacing effects in learning: A temporal ridgeline of optimal retention. Psychological Science 19(11)", u:"https://pubmed.ncbi.nlm.nih.gov/19076480/"},
+  morris: {t:"Morris, Jones & Hampson (1978) — An imagery mnemonic for the learning of people's names. British Journal of Psychology 69(3)", u:"https://scholar.google.com/scholar?q=An+imagery+mnemonic+for+the+learning+of+people%27s+names+Morris+Jones+Hampson+1978"},
+  mccarty: {t:"McCarty (1980) — Investigation of a visual imagery mnemonic device for acquiring face–name associations. JEP: Human Learning and Memory 6(2)", u:"https://scholar.google.com/scholar?q=Investigation+of+a+visual+imagery+mnemonic+device+for+acquiring+face-name+associations"},
+  qureshi: {t:"Qureshi ve ark. (2014) — The method of loci as a mnemonic device to facilitate learning in endocrinology leads to improvement in student performance. Advances in Physiology Education 38(2)", u:"https://scholar.google.com/scholar?q=The+method+of+loci+as+a+mnemonic+device+to+facilitate+learning+in+endocrinology"},
   crovitz: {t:"Crovitz (1969, 1971); Ross & Lawrence (1968) — erken loci deneyleri", u:"https://link.springer.com/content/pdf/10.3758/BF03335447.pdf"}
 };
 
@@ -199,6 +202,57 @@ DATA.lessons = [
     {q:"Aynı sarayı sürekli yeni listelerle kullanınca ne olabilir?", o:["Hiçbir şey","Eski görüntüler yenilerine karışabilir","Saray büyür"], a:1},
     {q:"Dresler (2017) çalışmasındaki katılımcılar ne kadar çalıştı?", o:["1 gün, 5 dakika","Yaklaşık 6 hafta, günde ~30 dk","1 yıl, günde 3 saat"], a:1}
   ]
+},
+{
+  id:8, title:"İsimler ve yüzler", mins:6,
+  body:`
+<p>"Yüzünü hatırlıyorum ama ismi aklıma gelmiyor." Bunun nedeni basit: Yüz <b>görseldir</b>, isim ise çoğu zaman <b>anlamsız bir ses</b>. Çözüm yine aynı ilke: <b>İsmi bir görüntüye çevir ve yüze bağla.</b></p>
+<h3>3 adımlı isim–yüz tekniği</h3>
+<ol>
+<li><b>Yüzde ayırt edici bir özellik bul.</b> Gür kaşlar, gözlük, kırmızı saç, sakal, büyük kulaklar… İlk dikkatini çeken şey en iyisidir; bir sonraki karşılaşmanda da ilk onu fark edeceksin.</li>
+<li><b>İsmi somut bir görüntüye çevir.</b> İsmin anlamı ya da sesi: <i>Ayşe → ay</i>, <i>Kemal → kemer</i>, <i>Selin → sel</i>, <i>Polat → çelik</i>, <i>Ece → kraliçe tacı</i>.</li>
+<li><b>İkisini etkileşime sok.</b> Selin'in gür kaşlarından bir <b>sel</b> taşıyor, yüzünden aşağı akıyor. Kemal'in gözlüğü bir <b>kemer</b> tokası şeklinde, çat diye kapanıyor.</li>
+</ol>
+<div class="box">Bu teknik iyi araştırılmıştır: İnsanlara isimleri bir görüntüye çevirip yüzün belirgin bir özelliğine bağlamaları öğretildiğinde, isim hatırlama belirgin biçimde arttı (Morris ve ark., 1978; McCarty, 1980). Asıl iş <b>dikkat</b>: Teknik seni yüze ve isme gerçekten odaklanmaya zorluyor.</div>
+<h3>Tanışırken yapılacaklar</h3>
+<ul>
+<li><b>İsmi duyduğun an tekrar et:</b> "Memnun oldum, Selin."</li>
+<li><b>Bir kez kullan:</b> Konuşmanın içinde ismi bir kez daha söyle.</li>
+<li><b>Ayrılırken gözden geçir:</b> Görüntüye bir kez daha bak — bu, ilk mini testindir.</li>
+<li><b>Gruplarda saray kullan:</b> Bir toplantıdaki 8 kişiyi masadaki sırasıyla kendi sarayının 8 durağına koy.</li>
+</ul>
+<div class="box gold"><b>Şimdi dene:</b> <a href="#/antrenman/isim">Antrenman → İsim–yüz</a> testinde çizimli yüzlerle pratik yap.</div>
+`,
+  quiz:[
+    {q:"İsim–yüz tekniğinin ilk adımı nedir?", o:["İsmi 10 kez tekrar etmek","Yüzde ayırt edici bir özellik bulmak","İsmin baş harfini ezberlemek"], a:1},
+    {q:"'Kemal' ismi için en güçlü görüntü hangisi?", o:["Kemal'in alnından dev bir kemer tokası çıkıp çat diye kapanıyor","Kemal yazısını havada hayal etmek","İsmi heceleyerek söylemek"], a:0}
+  ]
+},
+{
+  id:9, title:"Konuşma, sunum ve sınav", mins:7,
+  body:`
+<p>Romalı hatipler saatlerce süren konuşmaları kâğıtsız yaparlardı. "Birinci olarak" anlamına gelen <i>in the first place</i> deyiminin kaynağının bile loci yöntemi olduğu söylenir. Burada amaç <b>kelimesi kelimesine</b> ezber değil; <b>fikirlerin sırasını</b> asla kaybetmemek.</p>
+<h3>Konuşma veya sunum</h3>
+<ol>
+<li><b>Ana fikirleri çıkar.</b> Konuşmanı 5–10 ana başlığa indir. Her başlık bir durak.</li>
+<li><b>Her fikre bir anahtar görüntü ver.</b> "Maliyetler arttı" → duraktaki koltuktan para yağıyor ve koltuk çöküyor.</li>
+<li><b>Kendi cümlelerinle anlat.</b> Durağa gelince görüntüye bak ve fikri o an kendi sözlerinle anlat. Ezberlenmiş cümleler stres altında kopar; fikirler kopmaz.</li>
+<li><b>Sesli prova et.</b> Sarayı yürürken konuşmayı yüksek sesle en az 2 kez yap. Bir tanesi konuşmadan bir gün önce olsun.</li>
+</ol>
+<div class="box">Kelimesi kelimesine ezber gerekiyorsa (şiir, replik): Önce yukarıdaki gibi fikir iskeletini kur, sonra her durakta o paragrafı birkaç kez <b>bakmadan söylemeyi</b> dene. Saray sırayı korur, tekrar ise kelimeleri.</div>
+<h3>Sınav konuları</h3>
+<ul>
+<li><b>Bir ünite = bir oda</b> (ya da bir saray). Alt başlıklar o odanın durakları.</li>
+<li><b>Önce anla, sonra yerleştir.</b> Saray anlamanın yerine geçmez; anladığın şeyin <b>maddelerini ve sırasını</b> kalıcı yapar: tarihler, formül adımları, sınıflandırmalar, listeler.</li>
+<li><b>Kendini test et:</b> Sınavdan haftalar önce başla; uygulamadaki aralıklı tekrar takvimini kullan (Ders 5).</li>
+</ul>
+<div class="box">Tıp öğrencileriyle yapılan bir çalışmada, ders içeriğini loci yöntemiyle çalışanlar sınav sorularında karşılaştırma grubundan daha başarılı oldu (Qureshi ve ark., 2014). Yöntem gerçek ders materyalinde de işe yarıyor — özellikle sıra ve liste içeren bilgilerde.</div>
+<div class="box gold"><b>Şimdi yap:</b> Yakında yapacağın bir konuşmanın ya da çalışacağın bir konunun 5 ana fikrini yaz. <a href="#/saray">Sarayım</a> → "+ Liste ezberle" ile duraklara yerleştir; görüntü notunu mutlaka doldur.</div>
+`,
+  quiz:[
+    {q:"Bir konuşmayı sarayla ezberlerken her durağa ne konur?", o:["Konuşmanın her kelimesi","Bir ana fikri temsil eden anahtar görüntü","Rastgele bir kelime"], a:1},
+    {q:"Sınav çalışırken loci yöntemi en çok hangi tür bilgide işe yarar?", o:["Sıra ve liste içeren bilgiler (adımlar, sınıflandırmalar, tarihler)","Hiç anlamadığım konuları anlamak","Sadece yabancı dil telaffuzu"], a:0}
+  ]
 }
 ];
 
@@ -222,6 +276,10 @@ DATA.science = [
    text:"Metni tekrar okuyanlar 5 dakika sonra daha iyiydi; ama 2 gün ve 1 hafta sonra kendini test edenler belirgin şekilde öndeydi. Tekrar okuyanlar ayrıca bildiklerinden yanlış biçimde daha emindi."},
   {tag:"Tekrar", title:"Tekrar aralığı hedefe göre ayarlanır", src:"cepeda",
    text:"1.350'den fazla kişiyle yapılan çalışmada en iyi tekrar aralığı, hatırlama hedefinin birkaç hafta olduğu durumda hedefin yaklaşık %20'si, bir yıl olduğu durumda %5–10'u kadardı."},
+  {tag:"İsimler", title:"İsimler de görüntüye çevrilebilir", src:"morris",
+   text:"Katılımcılara bir ismi somut bir görüntüye çevirip kişinin yüzündeki belirgin bir özelliğe bağlamaları öğretildiğinde, isim hatırlama oranı belirgin biçimde arttı. Benzer sonuçlar sonraki isim–yüz çalışmalarında da görüldü."},
+  {tag:"Eğitim", title:"Gerçek ders materyalinde de işe yarıyor", src:"qureshi",
+   text:"Tıp öğrencileriyle yapılan bir çalışmada, endokrinoloji konularını loci yöntemiyle çalışan öğrenciler, karşılaştırma grubuna göre ölçme sorularında daha yüksek puan aldı."},
   {tag:"Tarih", title:"Bir yolu baştan sona yürümek", src:"crovitz",
    text:"1960'lardaki erken deneylerde, kişilerin kendi seçmediği keyfi bir harita/yol bile kullanılarak 40 kelimelik listelerden 34 civarı doğru sırayla hatırlanabildi."}
 ];
@@ -233,3 +291,14 @@ DATA.myths = [
   {m:"Sadece kısa süreli hatırlama içindir.", f:"Eğitimli kişiler 24 saat ve aylar sonra da daha iyi hatırlıyor; tekrar ile birleşince kalıcılık daha da artar."},
   {m:"Her şey için en iyi yöntemdir.", f:"En güçlü olduğu alan sıralı listeler ve somut öğelerdir. Kavramsal anlama gerektiren konularda anlamaya yönelik çalışmayla birlikte kullanılmalı."}
 ];
+
+/* İsim–yüz antrenmanı: isim → somut görüntü önerisi */
+DATA.names = [
+  ["Ayşe","ay"],["Kemal","kemer"],["Selin","sel"],["Deniz","dalga"],["Ceylan","ceylan"],["Aslan","aslan"],["Bülent","bulut"],
+  ["Çiçek","çiçek"],["Yıldız","yıldız"],["Gül","gül"],["Mert","mermer"],["Tolga","miğfer"],["Kaya","kaya"],["Defne","defne yaprağı"],
+  ["Lale","lale"],["Ekin","buğday başağı"],["Ozan","saz"],["Polat","çelik"],["Demir","demir çubuk"],["Pınar","çeşme"],["Ece","kraliçe tacı"],
+  ["Barış","güvercin"],["Sinan","mızrak"],["Tuna","nehir"],["Bora","fırtına"],["Toprak","toprak yığını"],["Alp","dağ"],["Melek","kanat"],
+  ["Zeynep","zeytin"],["Umut","filiz"],["Ilgaz","karlı dağ"],["Irmak","ırmak"],["Sevgi","kalp"],["Arda","nehirde sal"],["Hakan","taç"],
+  ["Kader","zar"],["Murat","dilek feneri"],["Nur","ışık"],["Ateş","ateş"],["Elif","ince direk"],["Can","çan"],["Bahar","çiçek açan dal"],
+  ["Şimşek","yıldırım"],["Kartal","kartal"],["Kumru","kumru kuşu"],["Ayla","hale"],["Ferda","takvim"],["Gökhan","gökyüzü"]
+].map(([n,i])=>({n,i}));
