@@ -1,0 +1,12 @@
+{
+  "name": "Hafıza Sarayı",
+  "short_name": "Hafıza Sarayı",
+  "description": "Loci yöntemini bilimsel temelleriyle öğren ve pratik yap.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14122b",
+  "theme_color": "#14122b",
+  "lang": "tr",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}
