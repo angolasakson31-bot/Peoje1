@@ -99,7 +99,7 @@ function router(){
   home(); setTab("#/");
 }
 function setTab(h){
-  const tab = /ders|hizli|bilim/.test(h)?"dersler": /saray|liste|yuru/.test(h)?"saray": /antrenman|plan|bos-sayfa/.test(h)?"antrenman": /kart|deste|calis|ingilizce/.test(h)?"kartlar": h==="#/"||h===""||h==="#"?"bugun":"";
+  const tab = /ders|hizli|bilim/.test(h)?"dersler": /saray|liste|yuru/.test(h)?"saray": /antrenman|plan|bos-sayfa/.test(h)?"antrenman": /kart|deste|calis|ingilizce/.test(h)?"kartlar": h==="#/"||h===""||h==="#"||/rapor/.test(h)?"bugun":"";
   $$(".bottomnav a").forEach(a=>a.classList.toggle("active", a.dataset.tab===tab));
 }
 window.addEventListener("hashchange", router);
@@ -127,17 +127,9 @@ function home(){
     <a class="btn primary block" href="#/hizli">🏛️ 5 dakikada ilk hafıza sarayını kur</a>
     <a class="btn block" style="margin-top:10px" href="#/ingilizce/test">🇬🇧 İngilizce: seviyeni ölç, kelime öğren</a>
     <a class="btn ghost block" style="margin-top:10px" href="#/ders/10">📖 Önce nasıl öğrendiğimizi anlat (6 dk)</a>
-  </section>`:`<section class="card hero">
-    <div class="kicker">${greet} · ${new Date().toLocaleDateString("tr-TR",{weekday:"long", day:"numeric", month:"long"})}</div>
-    <h1 style="margin-bottom:.2em">${work+due.length?"Bugünün çalışması":"Bugünlük tamam 🎉"}</h1>
-    ${work+due.length?`<p class="muted" style="margin-top:0">${[ct.due?ct.due+" kart tekrarı":"", ct.nw?ct.nw+" yeni kart":"", due.length?due.length+" saray listesi":""].filter(Boolean).join(" · ")} · ~${Math.max(1,Math.round((ct.due*8+ct.nw*25)/60)+due.length*2)} dk</p>
-      ${work?`<a class="btn primary block" href="#/calis">▶ Kartları çalış (${work})</a>`:""}
-      ${due.length?`<a class="btn ${work?"":"primary"} block" style="margin-top:10px" href="#/yuru/l/${due[0].id}/test">🏛️ Saray tekrarı (${due.length})</a>`:""}`
-    :`<p class="muted" style="margin-top:0">Tekrarı gelen her şeyi bitirdin. Unutma eğrisi senin için çalışıyor — yarın yine gel.</p>
-      <div class="row"><a class="btn" style="flex:1" href="#/kartlar">+ Yeni kart ekle</a><a class="btn" style="flex:1" href="#/antrenman">🎯 Antrenman</a></div>`}
-  </section>`}
-
-  ${pd?`<a class="card tap" href="#/plan"><div class="kicker">6 haftalık plan · ${pd.day}. gün</div><h3>${esc(pd.task)}</h3><p class="muted" style="margin:0">${pd.doneToday?"✅ Bugün tamamlandı":"Bugünün görevi"}</p></a>`:""}
+  </section>`:H.coach.planHTML({planTask: pd?{icon:"📅", title:"6 haftalık plan · "+pd.day+". gün", sub:pd.task, mins:pd.doneToday?0:10, href:"#/plan", done:!!pd.doneToday}:null})
+    || `<section class="card hero"><div class="kicker">${greet}</div><h1>Bugünlük tamam 🎉</h1>
+      <div class="row"><a class="btn" style="flex:1" href="#/kartlar">+ Kart ekle</a><a class="btn" style="flex:1" href="#/antrenman">🎯 Antrenman</a></div></section>`}
 
   ${nextLesson && !fresh?`<a class="card tap" href="#/ders/${nextLesson.id}"><div class="kicker">Sıradaki ders · ${nextLesson.mins} dk</div><h3 style="margin:0">${esc(nextLesson.title)}</h3></a>`:""}
 
@@ -157,7 +149,7 @@ function home(){
       <li><b>Görüntüye çevirir:</b> Hafıza sarayı ve anahtar kelime yöntemi, beynin mekân ve görüntü hafızasını kullanır.</li>
     </ul>
     <p style="margin:.6em 0 0"><a href="#/bilim">🔬 Araştırmalar ve kaynaklar →</a></p>
-  </div>`);
+  </div>`, H.coach.planActs());
 }
 
 /* ============ DERSLER ============ */
@@ -975,7 +967,7 @@ function major(){
 
 /* ============ KARTLAR MODÜLÜ ============ */
 const H = {S:()=>S, save:()=>save(), view:(h,a)=>view(h,a), $, $$, esc, toast, uid, shuffle, todayKey, norm, lev, DAY, router:()=>router(), markActive:()=>markActive()};
-routes.unshift(...installCards(H), ...installEnglish(H), ...installBlurt(H));
+routes.unshift(...installCards(H), ...installEnglish(H), ...installBlurt(H), ...installCoach(H));
 
 /* ============ BAŞLAT ============ */
 renderStreak();

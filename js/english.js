@@ -30,6 +30,7 @@ function pool(opts={}){
 }
 /* yanlış yapılan, kartı olan kelimeleri bugünkü tekrara çek */
 function bringForward(missed){
+  enS().last=Date.now(); save();   // öğrenme koçu: bugün İngilizce pratik yapıldı
   let n=0; for(const it of missed){ if(!it.cid) continue; const c=S().cards.find(x=>x.id===it.cid); if(c && c.r && c.r[0] && c.r[0].due>Date.now()){ c.r[0].due=Date.now(); n++; } }
   if(n) save(); return n;
 }

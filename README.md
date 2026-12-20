@@ -6,7 +6,8 @@
 
 ## Neler var?
 
-- **☀️ Bugün** — Tek ekranda bugünün işi: tekrarı gelen kartlar, yeni kartlar, saray listeleri, plan görevi.
+- **☀️ Bugün + Öğrenme koçu** — Kartları, saray listelerini, Boş sayfa konularını, 6 haftalık plan görevini ve İngilizce pratiğini tek sıraya koyan günlük plan (ilerleme halkası, tahmini süre). Tekrar birikirse "bugün yeni kart alma" önerisi, akşam uyku öncesi hatırlatması.
+- **📈 Haftalık rapor** — Bu hafta / geçen hafta karşılaştırması (değerlendirme, süre, çalışılan gün, gerçek hatırlama), 16 haftalık ısı haritası, en çok unutulan kartlar ve veriye göre öneriler. **Kalıcı öğrenme takibi:** bir bilgi 3 ayrı günde doğru hatırlanıp kararlılığı 14 günü geçince "kalıcı" sayılır (ardışık yeniden öğrenme, Rawson & Dunlosky); deste deste ilerleme çubuğu.
 - **🗂️ Kartlar** — FSRS-5 algoritmasıyla aralıklı tekrar; Tekrar/Zor/İyi/Kolay değerlendirmesi, "göster" ya da "yazarak cevapla" modu, geri al, yeni kartı önce tanıtıp sonra sorma, iki yönlü çalışma, desteleri karıştırma, İngilizce sesli okuma, ipucu (anahtar kelime) ve örnek cümle alanları.
   - **Fotoğraflı kartlar** ve **toplu fotoğraf**: her fotoğraf bir kart olur, dosya adı cevap (ör. profil kataloğu).
   - **Toplu ekleme** (Excel'den iki sütun yapıştır), deste dışa/içe aktarma (JSON, TXT/CSV).
@@ -39,6 +40,7 @@ js/imgdb.js         kart fotoğrafları (IndexedDB), küçültme
 js/cards.js         desteler, kart türleri (temel/boşluk/fotoğrafta gizleme), çalışma oturumu, istatistik
 js/walkanim.js      animasyonlu saray yürüyüşü (SVG sahne)
 js/blurt.js         boş sayfa (serbest hatırlama) ve karşılaştırma
+js/coach.js         öğrenme koçu: günlük plan, kalıcı öğrenme ölçütü, haftalık rapor
 js/english.js       İngilizce merkezi: seviye testi, dikte, cümlede boşluk, eşleştirme, telaffuz
 js/app.js           yönlendirme, ana sayfa, dersler, saray, antrenman, Major, isim–yüz, hatırlatmalar
 sw.js               çevrimdışı önbellek, bildirim tıklama, periyodik kontrol
@@ -64,6 +66,7 @@ Birkaç dakika sonra site `https://angolasakson31-bot.github.io/Peoje1/` adresin
 - McCarty (1980), *JEP: Human Learning and Memory* — Visual imagery mnemonic for face–name associations
 - Qureshi ve ark. (2014), *Advances in Physiology Education* — The method of loci in endocrinology teaching
 - Dunlosky ve ark. (2013), *Psychological Science in the Public Interest* — Improving students' learning with effective learning techniques
+- Rawson, Dunlosky & Sciartelli (2013), *Educational Psychology Review* — The power of successive relearning
 - Karpicke & Blunt (2011), *Science* — Retrieval practice produces more learning than elaborative studying with concept mapping
 - Höffler & Leutner (2007), *Learning and Instruction* — Instructional animation versus static pictures: A meta-analysis
 - Karpicke & Roediger (2008), *Science* — The critical importance of retrieval for learning

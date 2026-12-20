@@ -197,6 +197,7 @@ function deck(id){
     <div class="grid4" style="margin:12px 0">
       <div class="mini"><b class="c-due">${s.due}</b><small>tekrar</small></div><div class="mini"><b class="c-new">${s.nw}</b><small>yeni</small></div>
       <div class="mini"><b>${s.young+s.learning}</b><small>öğreniliyor</small></div><div class="mini"><b>${s.mature}</b><small>olgun</small></div></div>
+    ${(()=>{ const m=H.coach?H.coach.mastery([id]):null; return m&&m.total-m.nw?`<div style="margin:-4px 0 12px"><div class="spread"><small class="muted">Kalıcı öğrenildi</small><small><b>${m.kalici}</b>/${m.total}</small></div>${H.coach.masteryBar(m)}</div>`:""; })()}
     <a class="btn primary block ${s.due+Math.min(s.nw,Math.max(0,cfg().newPerDay-newDoneToday()))?"":"disabled"}" href="#/calis/${id}">▶ Bu desteyi çalış</a>
     <div class="row" style="margin:10px 0"><a class="btn small" style="flex:1" href="#/kart/yeni/${id}">+ Kart</a><a class="btn small" style="flex:1" href="#/deste/${id}/toplu">📋 Toplu</a><a class="btn small" style="flex:1" href="#/deste/${id}/foto">🖼️ Foto</a></div>
     ${s.due+s.nw===0 && cs.length?`<button class="btn ghost block small" data-act="cram">🔁 Ekstra pratik (zamanlamayı bozmadan)</button>`:""}
