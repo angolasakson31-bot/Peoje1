@@ -10,8 +10,10 @@
 - **🗂️ Kartlar** — FSRS-5 algoritmasıyla aralıklı tekrar; Tekrar/Zor/İyi/Kolay değerlendirmesi, "göster" ya da "yazarak cevapla" modu, geri al, yeni kartı önce tanıtıp sonra sorma, iki yönlü çalışma, desteleri karıştırma, İngilizce sesli okuma, ipucu (anahtar kelime) ve örnek cümle alanları.
   - **Fotoğraflı kartlar** ve **toplu fotoğraf**: her fotoğraf bir kart olur, dosya adı cevap (ör. profil kataloğu).
   - **Toplu ekleme** (Excel'den iki sütun yapıştır), deste dışa/içe aktarma (JSON, TXT/CSV).
-  - **Hazır desteler:** İngilizce en sık ~290 kelime (örnek cümleli), 60 düzensiz fiil, 60 ülke başkenti, ilk 30 element, şekil sistemi.
+  - **3 kart türü:** temel (ön/arka), **boşluk doldurma** (`{{gizli}}`, `{{cevap::ipucu}}`; her boşluk ayrı soru, aynı cümlenin boşlukları aynı gün sorulmaz) ve **fotoğrafta gizleme** (harita/şema/çizim üzerinde kutu çiz, her kutu ayrı soru).
+  - **Hazır desteler:** İngilizce A1–B2 seviye desteleri (~820 kelime, örnek cümleli), 60 kalıp cümle, 60 düzensiz fiil, 60 ülke başkenti, ilk 30 element, şekil sistemi.
   - İstatistik: önümüzdeki 7 günün yükü, son 14 gün, gerçek hatırlama oranı, olgun kart sayısı.
+- **🇬🇧 İngilizce merkezi** — 3 dakikalık seviye testi (A1–B2, bildiğin kelimeler otomatik atlanır), seviye ilerlemesi, **dinle-yaz** (kelime ve cümle dikte, yavaş okuma), **cümlede boşluk** (kelimeyi bağlamda doğru biçimiyle üret), **eşleştirme** oyunu, **telaffuz** (Chrome'da konuşma tanıma). Yanlış yapılan kelimeler bugünkü kart tekrarına eklenir.
 - **📖 17 ders, 3 kurs** — *Nasıl öğrenilir?* (unutma eğrisi, test, aralık, karıştırma, üretme, uyku) · *Hafıza sarayı kursu* (9 ders) · *İleri teknikler* (anahtar kelime yöntemi, Major sistem, PAO, metin/tarih/formül). Her dersin sonunda mini test.
 - **🏛️ Saray kurucu** — Saraylar, duraklar, listeler; yürüyüş ve test modu; listeler için aralıklı tekrar.
 - **🎯 Antrenman** — Kelime, sayı (şekil sistemi veya kendi Major tablon), isim–yüz (çizimle üretilen yüzler), **Major sistem** (00–99 tablosu kurma, otomatik doğrulama ve öneriler, sayı↔kelime çevirme pratiği, tabloyu karta çevirme); yöntemsiz/sarayla karşılaştırma ve grafik.
@@ -30,9 +32,11 @@ index.html          kabuk + alt menü
 css/style.css       mobil öncelikli tema
 js/data.js          dersler, kelime/isim bankası, şekil sistemi, bilim kartları, kaynaklar
 js/decks.js         hazır desteler
+js/decks-en.js      İngilizce A2/B1/B2 ve kalıp cümle desteleri
 js/srs.js           FSRS-5 aralıklı tekrar zamanlayıcısı
 js/imgdb.js         kart fotoğrafları (IndexedDB), küçültme
-js/cards.js         desteler, kart düzenleme, çalışma oturumu, istatistik
+js/cards.js         desteler, kart türleri (temel/boşluk/fotoğrafta gizleme), çalışma oturumu, istatistik
+js/english.js       İngilizce merkezi: seviye testi, dikte, cümlede boşluk, eşleştirme, telaffuz
 js/app.js           yönlendirme, ana sayfa, dersler, saray, antrenman, Major, isim–yüz, hatırlatmalar
 sw.js               çevrimdışı önbellek, bildirim tıklama, periyodik kontrol
 manifest.webmanifest, icon.svg, icons/ (PNG uygulama ikonları)

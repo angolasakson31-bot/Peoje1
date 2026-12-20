@@ -17,14 +17,28 @@ const now = () => Date.now();
 const todayStart = () => FSRS.startOfDay(now());
 const newDoneToday = () => S().newDay[todayKey()] || 0;
 
+/* kart türleri: temel (ön/arka), boşluk doldurma ({{...}}), fotoğrafta gizleme (bölgeler) */
+const CLZ = /\{\{(.+?)\}\}/g;
+const isMulti = c => c.t==="cloze" || c.t==="occ";
+function clozeList(t){ const out=[]; String(t||"").replace(CLZ,(m,inner)=>{ const [a,h]=inner.split("::"); out.push({a:a.trim(), h:(h||"").trim()}); return m; }); return out; }
+const clozePlain = t => String(t||"").replace(CLZ,(m,inner)=>inner.split("::")[0]);
+function clozeHTML(t, k, reveal){ let i=-1; return esc(t).replace(CLZ,(m,inner)=>{ i++; const [a,h]=inner.split("::");
+  if(i!==k) return a; return reveal ? `<span class="cloze on">${a}</span>` : `<span class="cloze">[${h||"…"}]</span>`; }); }
+function dirsOf(c, d){
+  if(c.t==="cloze") return clozeList(c.f).map((_,i)=>i);
+  if(c.t==="occ") return (c.m||[]).map((_,i)=>i);
+  return d && d.reverse ? [0,1] : [0];
+}
+const firstSt = c => (c.r||[]).find(Boolean) || null;
 function eligibleNew(c, dir, deck){
+  if(isMulti(c)) return !c.r[dir];
   if(dir===0) return !c.r[0];
   return deck && deck.reverse && c.r[0] && c.r[0].reps>0 && !c.r[1] && c.r[0].last < todayStart();
 }
 function stats(ids){
   const t=now(); let due=0, nw=0, learning=0, young=0, mature=0, total=0;
   for(const c of S().cards){ if(ids && !ids.includes(c.dk)) continue; const d=deckById(c.dk); if(!d) continue;
-    for(const dir of d.reverse?[0,1]:[0]){ const st=c.r[dir]; total++;
+    for(const dir of dirsOf(c,d)){ const st=c.r[dir]; total++;
       if(!st){ if(eligibleNew(c,dir,d)) nw++; continue; }
       if(st.due<=t) due++;
       if(st.lf || st.s<1) learning++; else if(st.s>=21) mature++; else young++;
@@ -36,11 +50,11 @@ H.cardsToday = () => { const s=stats(null); return {due:s.due, nw:s.newToday, to
 
 /* ---------- ses (tarayıcının kendi sesi) ---------- */
 const canSpeak = "speechSynthesis" in window;
-function speak(text, lang){
+function speak(text, lang, rate){
   if(!canSpeak || !text || !lang || lang==="tr" && !cfg().audioTr) return;
   try{
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(String(text).replace(/\(.*?\)/g,"").replace(/·/g,",")); u.lang = lang==="en"?"en-US":"tr-TR"; u.rate=.92;
+    const u=new SpeechSynthesisUtterance(String(text).replace(/\(.*?\)/g,"").replace(/·/g,",")); u.lang = lang==="en"?"en-US":"tr-TR"; u.rate=rate||.92;
     const v=speechSynthesis.getVoices().find(v=>v.lang && v.lang.toLowerCase().startsWith(lang)); if(v) u.voice=v;
     speechSynthesis.speak(u);
   }catch(e){}
@@ -68,13 +82,15 @@ function parseBulk(text){
     let p = l.includes("\t") ? l.split("\t") : l.includes(";") ? l.split(";") : l.includes("|") ? l.split("|")
       : / [-–=] /.test(l) ? l.split(/ [-–=] /) : l.includes(",") ? [l.slice(0,l.indexOf(",")), l.slice(l.indexOf(",")+1)] : [l];
     p=p.map(x=>x.trim());
+    if(/\{\{.+?\}\}/.test(l)) return {t:"cloze", f:(l.includes("\t")?l.split("\t")[0]:l).trim(), b:(l.includes("\t")?l.split("\t")[1]||"":"").trim()};
     return {f:p[0]||"", b:p[1]||"", h:p[2]||"", x:p[3]||""};
-  }).filter(r=>r.f && r.b);
+  }).filter(r=>r.f && (r.b || r.t==="cloze"));
 }
 
 /* ---------- deste işlemleri ---------- */
 function newDeck(o){ const d=Object.assign({id:uid(), name:"Yeni deste", fl:"", bl:"", reverse:false, created:now(), icon:"🗂️"}, o); S().decks.push(d); return d; }
-function addCard(dk, o){ const c={id:uid(), dk, f:o.f||"", b:o.b||"", h:o.h||"", x:o.x||"", img:o.img||"", side:o.side||"f", r:[null,null], created:now()+S().cards.length}; S().cards.push(c); return c; }
+function addCard(dk, o){ const c={id:uid(), dk, f:o.f||"", b:o.b||"", h:o.h||"", x:o.x||"", img:o.img||"", side:o.side||"f", r:[], created:now()+S().cards.length};
+  if(o.t==="cloze"||o.t==="occ") c.t=o.t; if(o.t==="occ" && Array.isArray(o.m)) c.m=o.m; S().cards.push(c); return c; }
 async function deleteCard(c){ if(c.img) await IMG.del(c.img).catch(()=>{}); S().cards=S().cards.filter(x=>x.id!==c.id); }
 function addPreset(p){
   let d=S().decks.find(x=>x.preset===p.id);
@@ -92,7 +108,7 @@ function home(){
   const log=S().revlog, t0=todayStart();
   const perDay=Array.from({length:14},(_,i)=>{ const a=t0-(13-i)*DAY; return log.filter(l=>l.t>=a && l.t<a+DAY).length; });
   const rev30=log.filter(l=>l.k===1 && l.t>=t0-30*DAY), ret=rev30.length?Math.round(rev30.filter(l=>l.g>1).length/rev30.length*100):null;
-  view(`<div class="spread"><h1>Kartlar</h1><a class="btn small" href="#/kartlar/hazir">📚 Hazır desteler</a></div>
+  view(`<div class="spread"><h1>Kartlar</h1><div class="row" style="margin:0"><a class="btn small" href="#/ingilizce">🇬🇧 İngilizce</a><a class="btn small" href="#/kartlar/hazir">📚 Hazır</a></div></div>
     ${decks.length?`<section class="card hero">
       <div class="kicker">Bugün</div>
       <h2 style="margin:.2em 0">${st.due} tekrar · ${st.newToday} yeni</h2>
@@ -168,9 +184,12 @@ function presets(){
 function deck(id){
   const d=deckById(id); if(!d){ location.hash="#/kartlar"; return; }
   const cs=deckCards(id), s=stats([id]); let q="", limit=100;
-  const row=c=>{ const st=c.r[0]; return `<a class="card-row" href="#/kart/${c.id}">${c.img?`<span class="thumb">${imgTag(c.img,"thumb-img")}</span>`:""}
-    <span class="cr-f">${esc(c.f)||"<i class='muted'>(fotoğraf)</i>"}</span><span class="cr-b">${esc(c.b)}</span>
-    <small class="cr-d">${!st?"yeni":st.due<=now()?"bugün":Math.max(1,Math.round((st.due-now())/DAY))+" g"}</small></a>`; };
+  const row=c=>{ const st=firstSt(c); const due=c.r.filter(Boolean).reduce((m,r)=>Math.min(m,r.due),Infinity);
+    const fD = c.t==="cloze" ? "🧩 "+clozeHTML(c.f,-1) : c.t==="occ" ? `🖼️ ${esc(c.f)||"Fotoğrafta gizleme"}` : (esc(c.f)||"<i class='muted'>(fotoğraf)</i>");
+    const bD = c.t==="cloze" ? `${clozeList(c.f).length} boşluk` : c.t==="occ" ? `${(c.m||[]).length} bölge` : esc(c.b);
+    return `<a class="card-row" href="#/kart/${c.id}">${c.img?`<span class="thumb">${imgTag(c.img,"thumb-img")}</span>`:""}
+    <span class="cr-f">${fD}</span><span class="cr-b">${bD}</span>
+    <small class="cr-d">${!st?"yeni":due<=now()?"bugün":Math.max(1,Math.round((due-now())/DAY))+" g"}</small></a>`; };
   const list=()=>{ const f=aNorm(q); const arr=f?cs.filter(c=>aNorm(c.f+" "+c.b+" "+c.h).includes(f)):cs;
     $("#clist").innerHTML = arr.slice(0,limit).map(row).join("") + (arr.length>limit?`<button class="btn block" data-act="more">Daha fazla göster (${arr.length-limit})</button>`:"") + (arr.length?"":`<p class="muted">Kart yok.</p>`); hydrate(); };
   view(`<a href="#/kartlar" class="muted">← Kartlar</a>
@@ -196,7 +215,7 @@ function deck(id){
     cram(){ location.hash="#/calis/"+id+"/ekstra"; },
     dsave(){ d.name=($("#dn").value.trim()||d.name).slice(0,60); d.icon=$("#di").value.trim().slice(0,4); d.fl=$("#dfl").value; d.bl=$("#dbl").value; d.reverse=$("#drev").checked; save(); toast("Kaydedildi"); deck(id); },
     exp(){ exportDeck(d); },
-    reset(){ if(confirm("Bu destedeki tüm kartların ilerlemesi silinsin mi? Kartlar kalır.")){ cs.forEach(c=>c.r=[null,null]); save(); deck(id); } },
+    reset(){ if(confirm("Bu destedeki tüm kartların ilerlemesi silinsin mi? Kartlar kalır.")){ cs.forEach(c=>c.r=[]); save(); deck(id); } },
     async ddel(){ if(!confirm(`"${d.name}" ve içindeki ${cs.length} kart silinsin mi? Bu geri alınamaz.`)) return;
       for(const c of cs) if(c.img) await IMG.del(c.img).catch(()=>{});
       S().cards=S().cards.filter(c=>c.dk!==id); S().decks=S().decks.filter(x=>x.id!==id); save(); location.hash="#/kartlar"; } });
@@ -205,53 +224,106 @@ function deck(id){
 }
 
 /* ================= KART DÜZENLE ================= */
-function editCard(cid, dkNew){
+const TYPES = [["basic","🃏 Temel"],["cloze","🧩 Boşluk"],["occ","🖼️ Fotoğrafta gizle"]];
+function editCard(cid, dkNew, tNew){
   const c = cid ? cardById(cid) : null; const dk = c ? c.dk : dkNew; const d=deckById(dk);
   if(!d || (cid && !c)){ location.hash="#/kartlar"; return; }
-  let img = c ? c.img : "", newBlob=null, removed=false;
+  let img = c ? c.img : "", newBlob=null, newUrl="", removed=false;
   const isEn = d.fl==="en" || d.bl==="en";
-  view(`<a href="#/deste/${dk}" class="muted">← ${esc(d.name)}</a><h1>${c?"Kartı düzenle":"Yeni kart"}</h1>
-    <label for="ef">Ön yüz (soru)</label><textarea id="ef" rows="2" placeholder="${isEn?"örn. remember":"örn. Mitokondri ne üretir?"}">${esc(c?c.f:"")}</textarea>
-    <label for="eb">Arka yüz (cevap)</label><textarea id="eb" rows="2" placeholder="${isEn?"örn. hatırlamak":"örn. ATP (hücrenin enerjisi)"}">${esc(c?c.b:"")}</textarea>
-    <label for="eh">İpucu / akılda tutma görüntüsü <small class="muted">(isteğe bağlı)</small></label>
-    <textarea id="eh" rows="2" placeholder="${isEn?"Anahtar kelime: remember → 'rimel': Rimel sürerken eski günleri hatırlıyor.":"Kendi görüntün ya da bağlantın"}">${esc(c?c.h:"")}</textarea>
-    <label for="ex">Örnek cümle / not <small class="muted">(isteğe bağlı)</small></label>
-    <textarea id="ex" rows="2">${esc(c?c.x:"")}</textarea>
-    <label>Fotoğraf <small class="muted">(isteğe bağlı)</small></label>
-    <div id="eimg">${img?imgTag(img):""}</div>
-    <div class="row"><label class="btn" style="margin:0;flex:1">📷 ${img?"Değiştir":"Fotoğraf ekle"}<input type="file" id="efile" accept="image/*" hidden></label>
-      ${img?`<button class="btn ghost" data-act="rmimg">Kaldır</button>`:""}
-      <select id="eside" style="flex:1;width:auto"><option value="f" ${(!c||c.side==="f")?"selected":""}>Ön yüzde</option><option value="b" ${c&&c.side==="b"?"selected":""}>Arka yüzde</option></select></div>
+  const F = { t: c ? (c.t||"basic") : (tNew||"basic"), f:c?c.f:"", b:c?c.b:"", h:c?c.h:"", x:c?c.x:"", side:c?c.side:"f" };
+  let masks = c && c.m ? c.m.map((m,i)=>Object.assign({},m,{ri:i})) : [];
+  const grab = () => { for(const k of ["f","b","h","x"]){ const el=$("#e"+k); if(el) F[k]=el.value; } const sd=$("#eside"); if(sd) F.side=sd.value;
+    $$("#mlist input[data-mi]").forEach(el=>{ const m=masks[+el.dataset.mi]; if(m) m.l=el.value; }); };
+  const hasImg = () => !!(newBlob || (img && !removed));
+  const prevImg = cls => newBlob ? `<img class="${cls}" src="${newUrl}" alt="Önizleme">` : (img && !removed ? imgTag(img,cls) : "");
+  const st0 = c && firstSt(c);
+  function render(){
+    const t=F.t;
+    const typeBar = c ? `<p class="muted">Tür: <b>${TYPES.find(x=>x[0]===t)[1]}</b></p>`
+      : `<div class="seg">${TYPES.map(([k,l])=>`<button class="btn small ${k===t?"primary":""}" data-act="type" data-t="${k}">${l}</button>`).join("")}</div>`;
+    const photoRow = `<div class="row"><label class="btn" style="margin:0;flex:1">📷 ${hasImg()?"Değiştir":"Fotoğraf ekle"}<input type="file" id="efile" accept="image/*" hidden></label>
+      ${hasImg() && t!=="occ"?`<button class="btn ghost" data-act="rmimg">Kaldır</button>`:""}
+      ${t==="occ"?"":`<select id="eside" style="flex:1;width:auto"><option value="f" ${F.side!=="b"?"selected":""}>${t==="cloze"?"Soruda göster":"Ön yüzde"}</option><option value="b" ${F.side==="b"?"selected":""}>${t==="cloze"?"Cevapta göster":"Arka yüzde"}</option></select>`}</div>`;
+    let body="";
+    if(t==="basic") body=`
+      <label for="ef">Ön yüz (soru)</label><textarea id="ef" rows="2" placeholder="${isEn?"örn. remember":"örn. Mitokondri ne üretir?"}">${esc(F.f)}</textarea>
+      <label for="eb">Arka yüz (cevap)</label><textarea id="eb" rows="2" placeholder="${isEn?"örn. hatırlamak":"örn. ATP (hücrenin enerjisi)"}">${esc(F.b)}</textarea>
+      <label for="eh">İpucu / akılda tutma görüntüsü <small class="muted">(isteğe bağlı)</small></label>
+      <textarea id="eh" rows="2" placeholder="${isEn?"Anahtar kelime: remember → 'rimel': Rimel sürerken eski günleri hatırlıyor.":"Kendi görüntün ya da bağlantın"}">${esc(F.h)}</textarea>
+      <label for="ex">Örnek cümle / not <small class="muted">(isteğe bağlı)</small></label>
+      <textarea id="ex" rows="2">${esc(F.x)}</textarea>
+      <label>Fotoğraf <small class="muted">(isteğe bağlı)</small></label><div id="eimg">${prevImg("card-img")}</div>${photoRow}`;
+    else if(t==="cloze") body=`
+      <p class="muted" style="font-size:.9rem">Bir cümle ya da paragraf yaz, gizlenecek kısmı seçip <b>Seçimi gizle</b>'ye bas. Her boşluk ayrı bir soru olur; diğer boşluklar açık görünür. İpucu için <code>{{cevap::ipucu}}</code>.</p>
+      <label for="ef">Metin</label><textarea id="ef" rows="4" placeholder="${isEn?"I {{have been}} living here {{since::zaman noktası}} 2019.":"Mitokondri hücrede {{ATP::enerji molekülü}} üretir."}">${esc(F.f)}</textarea>
+      <div class="row"><button class="btn small" style="flex:1" data-act="wrap">🧩 Seçimi gizle</button><button class="btn small ghost" style="flex:1" data-act="unwrap">Gizlemeleri kaldır</button></div>
+      <p id="cprev" class="muted"></p>
+      <label for="eb">Ek not <small class="muted">(cevapla birlikte görünür, isteğe bağlı)</small></label><textarea id="eb" rows="2">${esc(F.b)}</textarea>
+      <label>Fotoğraf <small class="muted">(isteğe bağlı)</small></label><div id="eimg">${prevImg("card-img")}</div>${photoRow}`;
+    else body=`
+      <p class="muted" style="font-size:.9rem">Bir fotoğraf seç (harita, anatomi şeması, tablo, profil çizimi…), sonra gizlemek istediğin yerlerin üzerinde <b>parmağınla/fareyle kutu çiz</b>. Her kutu ayrı bir soru olur. Kutulara ad yazarsan "yazarak cevapla" modunda da çalışır.</p>
+      ${photoRow}
+      <div id="oc" class="occ-wrap occ-edit" ${hasImg()?"":"hidden"}>${prevImg("occ-img")}${masks.map((m,i)=>`<div class="occ-m" style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%">${i+1}</div>`).join("")}</div>
+      <div id="mlist">${masks.length?masks.map((m,i)=>`<div class="row mrow2"><b>${i+1}</b><input type="text" data-mi="${i}" value="${esc(m.l||"")}" placeholder="Ad (isteğe bağlı) — örn. Ankara"><button class="btn small ghost" data-act="mdel" data-i="${i}" aria-label="Sil">✕</button></div>`).join("")
+        : (hasImg()?`<p class="muted">Henüz kutu yok — fotoğrafın üzerinde sürükle.</p>`:"")}</div>
+      <label for="ef">Soru / başlık <small class="muted">(isteğe bağlı)</small></label><input type="text" id="ef" value="${esc(F.f)}" placeholder="örn. Bu bölge hangi organ?">
+      <label for="eb">Not <small class="muted">(isteğe bağlı)</small></label><textarea id="eb" rows="2">${esc(F.b)}</textarea>`;
+    view(`<a href="#/deste/${dk}" class="muted">← ${esc(d.name)}</a><h1>${c?"Kartı düzenle":"Yeni kart"}</h1>${typeBar}${body}
     <div class="row" style="margin-top:18px">
       ${c?"":`<button class="btn" style="flex:1" data-act="savenew">Kaydet + yeni</button>`}
       <button class="btn primary" style="flex:1" data-act="save">Kaydet</button></div>
     ${c?`<button class="btn danger block" data-act="del" style="margin-top:14px">Kartı sil</button>
-      <p class="muted" style="font-size:.85rem">${c.r[0]?`Tekrar: ${c.r[0].reps} · Unutma: ${c.r[0].lapses} · Kararlılık: ${c.r[0].s.toFixed(1)} gün · Zorluk: ${c.r[0].d.toFixed(1)}/10`:"Henüz çalışılmadı."}</p>`:""}
-    <div class="card" style="margin-top:12px"><b>İyi kart kuralları</b><ul class="muted" style="margin:.4em 0 0;padding-left:1.2em;font-size:.92rem">
-      <li>Bir kart = tek bir bilgi. Uzun cevapları böl.</li><li>Soruyu net sor; cevap tek olsun.</li><li>Önce anla, sonra karta yaz.</li><li>Fotoğraf ve kendi görüntün hatırlamayı güçlendirir.</li></ul></div>`,
-  { rmimg(){ removed=true; newBlob=null; img=""; $("#eimg").innerHTML=""; },
-    save(){ commit(false); }, savenew(){ commit(true); },
-    async del(){ if(confirm("Kart silinsin mi?")){ await deleteCard(c); save(); location.hash="#/deste/"+dk; } } });
-  hydrate();
-  $("#efile").addEventListener("change", async e=>{ const f=e.target.files[0]; if(!f) return; toast("Fotoğraf hazırlanıyor…");
-    try{ newBlob=await IMG.resize(f); removed=false; $("#eimg").innerHTML=`<img class="card-img" src="${URL.createObjectURL(newBlob)}" alt="Önizleme">`; }catch(err){ toast("Fotoğraf okunamadı"); } });
+      <p class="muted" style="font-size:.85rem">${st0?`Tekrar: ${st0.reps} · Unutma: ${st0.lapses} · Kararlılık: ${st0.s.toFixed(1)} gün · Zorluk: ${st0.d.toFixed(1)}/10`:"Henüz çalışılmadı."}</p>`:""}
+    ${t==="basic"?`<div class="card" style="margin-top:12px"><b>İyi kart kuralları</b><ul class="muted" style="margin:.4em 0 0;padding-left:1.2em;font-size:.92rem">
+      <li>Bir kart = tek bir bilgi. Uzun cevapları böl.</li><li>Soruyu net sor; cevap tek olsun.</li><li>Önce anla, sonra karta yaz.</li><li>Fotoğraf ve kendi görüntün hatırlamayı güçlendirir.</li></ul></div>`:""}`,
+    { type(b){ grab(); F.t=b.dataset.t; render(); },
+      rmimg(){ grab(); removed=true; newBlob=null; render(); },
+      wrap(){ const ta=$("#ef"), a=ta.selectionStart, b=ta.selectionEnd; if(a===b){ toast("Önce gizlenecek kelimeyi seç"); return; }
+        ta.value=ta.value.slice(0,a)+"{{"+ta.value.slice(a,b).trim()+"}}"+ta.value.slice(b); ta.focus(); cprev(); },
+      unwrap(){ const ta=$("#ef"); ta.value=clozePlain(ta.value); cprev(); },
+      mdel(b){ grab(); masks.splice(+b.dataset.i,1); render(); },
+      save(){ commit(false); }, savenew(){ commit(true); },
+      async del(){ if(confirm("Kart silinsin mi?")){ await deleteCard(c); save(); location.hash="#/deste/"+dk; } } });
+    hydrate();
+    $("#efile").addEventListener("change", async e=>{ const f=e.target.files[0]; if(!f) return; toast("Fotoğraf hazırlanıyor…");
+      try{ grab(); newBlob=await IMG.resize(f); newUrl=URL.createObjectURL(newBlob); removed=false; if(F.t==="occ" && !c) masks=[]; render(); }catch(err){ toast("Fotoğraf okunamadı"); } });
+    if(t==="cloze"){ $("#ef").addEventListener("input",cprev); cprev(); }
+    if(t==="occ") drawer();
+  }
+  function cprev(){ const el=$("#cprev"); if(!el) return; const l=clozeList($("#ef").value);
+    el.innerHTML = l.length ? `${l.length} boşluk → ${l.length} soru: ${l.map(x=>`<span class="cloze on">${esc(x.a)}</span>`).join(" ")}` : "Henüz boşluk yok."; }
+  function drawer(){
+    const box=$("#oc"); if(!box) return; let s=null, tmp=null;
+    const pt=e=>{ const r=box.getBoundingClientRect(); return {x:Math.min(100,Math.max(0,(e.clientX-r.left)/r.width*100)), y:Math.min(100,Math.max(0,(e.clientY-r.top)/r.height*100))}; };
+    box.addEventListener("pointerdown",e=>{ e.preventDefault(); s=pt(e); tmp=document.createElement("div"); tmp.className="occ-m drawing"; box.appendChild(tmp); try{ box.setPointerCapture(e.pointerId); }catch(_){} });
+    box.addEventListener("pointermove",e=>{ if(!s) return; const p=pt(e); Object.assign(tmp.style,{left:Math.min(s.x,p.x)+"%",top:Math.min(s.y,p.y)+"%",width:Math.abs(p.x-s.x)+"%",height:Math.abs(p.y-s.y)+"%"}); });
+    const end=e=>{ if(!s) return; const p=pt(e); const m={x:+Math.min(s.x,p.x).toFixed(2), y:+Math.min(s.y,p.y).toFixed(2), w:+Math.abs(p.x-s.x).toFixed(2), h:+Math.abs(p.y-s.y).toFixed(2), l:""}; s=null;
+      if(m.w>1.5 && m.h>1.5){ grab(); masks.push(m); render(); setTimeout(()=>{ const ins=$$("#mlist input"); if(ins.length) ins[ins.length-1].focus({preventScroll:true}); },0); } else tmp.remove(); };
+    box.addEventListener("pointerup",end); box.addEventListener("pointercancel",()=>{ s=null; if(tmp) tmp.remove(); });
+  }
   async function commit(again){
-    const f=$("#ef").value.trim(), b=$("#eb").value.trim();
-    if(!b || (!f && !img && !newBlob)){ toast("Ön yüz (veya fotoğraf) ve arka yüz gerekli"); return; }
+    grab(); const t=F.t; const f=F.f.trim(), b=F.b.trim();
+    if(t==="basic" && (!b || (!f && !hasImg()))){ toast("Ön yüz (veya fotoğraf) ve arka yüz gerekli"); return; }
+    if(t==="cloze" && !clozeList(f).length){ toast("En az bir {{boşluk}} gerekli — kelimeyi seçip “Seçimi gizle”"); return; }
+    if(t==="occ" && (!hasImg() || !masks.length)){ toast(hasImg()?"Fotoğrafta en az bir kutu çiz":"Önce fotoğraf seç"); return; }
     const card = c || addCard(dk,{});
-    Object.assign(card,{f:f.slice(0,500), b:b.slice(0,1000), h:$("#eh").value.trim().slice(0,500), x:$("#ex").value.trim().slice(0,500), side:$("#eside").value});
+    Object.assign(card,{f:f.slice(0,t==="cloze"?2000:500), b:b.slice(0,1000), h:t==="basic"?F.h.trim().slice(0,500):"", x:t==="basic"?F.x.trim().slice(0,500):"", side:t==="occ"?"f":(F.side||"f")});
+    if(t==="basic") delete card.t; else card.t=t;
+    if(t==="occ"){ const old=card.r||[]; card.r=masks.map(m=>m.ri!=null?old[m.ri]||null:null); card.m=masks.map(m=>({x:m.x,y:m.y,w:m.w,h:m.h,l:(m.l||"").trim().slice(0,80)})); } else delete card.m;
+    if(t==="cloze") card.r=(card.r||[]).slice(0,clozeList(f).length);
     if(newBlob){ if(card.img) await IMG.del(card.img).catch(()=>{}); card.img="i_"+card.id+"_"+Date.now().toString(36); await IMG.put(card.img,newBlob); }
     else if(removed && card.img){ await IMG.del(card.img).catch(()=>{}); card.img=""; }
     save(); toast("Kaydedildi");
-    if(again){ editCard(null,dk); setTimeout(()=>$("#ef").focus(),0); } else location.hash="#/deste/"+dk;
+    if(again){ editCard(null,dk,t); setTimeout(()=>{ const e=$("#ef"); if(e) e.focus(); },0); } else location.hash="#/deste/"+dk;
   }
+  render();
 }
 
 /* ================= TOPLU EKLE ================= */
 function bulk(id){
   const d=deckById(id); if(!d){ location.hash="#/kartlar"; return; }
   view(`<a href="#/deste/${id}" class="muted">← ${esc(d.name)}</a><h1>Toplu ekle</h1>
-    <p class="muted">Her satıra bir kart. Ön ve arka yüzü <b>sekme</b> (Excel'den iki sütun kopyala-yapıştır), <b>;</b> , <b>|</b> ya da <b> - </b> ile ayır. İsteğe bağlı 3. sütun ipucu, 4. sütun örnek cümle olur.</p>
+    <p class="muted">Her satıra bir kart. Ön ve arka yüzü <b>sekme</b> (Excel'den iki sütun kopyala-yapıştır), <b>;</b> , <b>|</b> ya da <b> - </b> ile ayır. İsteğe bağlı 3. sütun ipucu, 4. sütun örnek cümle olur. İçinde <code>{{…}}</code> olan satır <b>boşluk doldurma</b> kartı olur: <i>Su {{100}} derecede kaynar.</i></p>
     <textarea id="bt" rows="10" placeholder="apple;elma\nbook;kitap\nH2O;su"></textarea>
     <p id="bp" class="muted">0 kart algılandı</p>
     <button class="btn primary block" data-act="go">Ekle</button>`,
@@ -281,7 +353,7 @@ function photos(id){
 /* ================= DIŞA / İÇE AKTAR ================= */
 async function exportDeck(d){
   toast("Hazırlanıyor…");
-  const cards=[]; for(const c of deckCards(d.id)){ const o={f:c.f,b:c.b,h:c.h,x:c.x,side:c.side}; if(c.img){ const b=await IMG.get(c.img); if(b) o.img=await IMG.toDataURL(b); } cards.push(o); }
+  const cards=[]; for(const c of deckCards(d.id)){ const o={f:c.f,b:c.b,h:c.h,x:c.x,side:c.side}; if(c.t){ o.t=c.t; if(c.m) o.m=c.m; } if(c.img){ const b=await IMG.get(c.img); if(b) o.img=await IMG.toDataURL(b); } cards.push(o); }
   const blob=new Blob([JSON.stringify({format:"hafiza-sarayi-deste",v:1,name:d.name,icon:d.icon,fl:d.fl,bl:d.bl,reverse:d.reverse,cards})],{type:"application/json"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=(d.name.replace(/[^\p{L}\p{N}]+/gu,"-")||"deste")+".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
@@ -305,16 +377,19 @@ function study(deckId, extra){
   const ids = deckId ? [deckId] : S().decks.map(d=>d.id);
   const t=now(); let items=[];
   if(extra){
-    items=shuffle(deckCards(deckId).filter(c=>c.r[0])).slice(0,30).map(c=>({cid:c.id,dir:0,ph:"test",cram:true}));
+    items=shuffle(deckCards(deckId).flatMap(c=>c.r.map((r,i)=>r?{cid:c.id,dir:i,ph:"test",cram:true}:null).filter(Boolean))).slice(0,30);
   } else {
     const rev=[], nw=[];
     for(const c of S().cards){ if(!ids.includes(c.dk)) continue; const d=deckById(c.dk); if(!d) continue;
-      for(const dir of d.reverse?[0,1]:[0]){ const st=c.r[dir];
+      let buried = c.t==="cloze" && c.r.some(r=>r && r.last>=todayStart());
+      for(const dir of dirsOf(c,d)){ const st=c.r[dir];
         if(st && st.due<=t) rev.push({cid:c.id,dir,ph:"test",due:st.due,dk:c.dk});
-        else if(eligibleNew(c,dir,d)) nw.push({cid:c.id,dir,ph:(dir===0&&cfg().intro)?"intro":"test",isNew:true,ord:c.created+(dir?1e13:0)}); } }
+        else if(eligibleNew(c,dir,d)){
+          if(c.t==="cloze"){ if(buried) continue; buried=true; }   // aynı cümlenin diğer boşlukları cevabı ele vermesin
+          nw.push({cid:c.id,dir:dir,ph:(!c.t&&dir===0&&cfg().intro)?"intro":"test",isNew:true,ord:c.created+(!c.t&&dir?1e13:dir*1e-3),rv:!c.t&&dir===1}); } } }
     const revs = cfg().mix ? shuffle(rev) : rev.sort((a,b)=>a.dk===b.dk?a.due-b.due:String(a.dk).localeCompare(b.dk));
     // önce ileri yön (tanıma), sonra ters yön (üretme) — ikisi dönüşümlü ilerler
-    const f0=nw.filter(x=>x.dir===0).sort((a,b)=>a.ord-b.ord), f1=nw.filter(x=>x.dir===1).sort((a,b)=>a.ord-b.ord), mixd=[];
+    const f0=nw.filter(x=>!x.rv).sort((a,b)=>a.ord-b.ord), f1=nw.filter(x=>x.rv).sort((a,b)=>a.ord-b.ord), mixd=[];
     while(f0.length||f1.length){ if(f0.length) mixd.push(f0.shift()); if(f1.length) mixd.push(f1.shift()); }
     const news = mixd.slice(0, Math.max(0, cfg().newPerDay-newDoneToday()));
     // yeni kartları tekrarların arasına yay
@@ -330,20 +405,29 @@ function study(deckId, extra){
   window.__keys = e=>{
     const it=items[pos]; if(!it) return;
     if(it.ph==="intro" && (e.key===" "||e.key==="Enter")){ e.preventDefault(); ACT().ok(); }
-    else if(!shown && (e.key===" "||e.key==="Enter") && cfg().mode!=="type"){ e.preventDefault(); ACT().show(); }
+    else if(!shown && (e.key===" "||e.key==="Enter")){ e.preventDefault(); ACT().show(); }
     else if(shown && /^[1-4]$/.test(e.key)){ e.preventDefault(); rate(+e.key); }
     else if(shown && e.key===" "){ e.preventDefault(); rate(3); }
     else if((e.key==="z"||e.key==="u") && hist.length){ ACT().undo(); }
   };
   let acts={}; const ACT=()=>acts;
 
+  const occHTML=(c,k,reveal)=>`<div class="occ-wrap">${imgTag(c.img,"occ-img")}${(c.m||[]).map((m,i)=>(reveal&&i===k)?`<div class="occ-m open" style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%"></div>`
+      :`<div class="occ-m ${i===k?"tgt":""}" style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%">${i===k?"?":""}</div>`).join("")}</div>`;
   function sideHTML(c, which){ // which: "q" soru, "a" cevap
-    const d=deckById(c.dk), it=items[pos], rev=it.dir===1;
+    const d=deckById(c.dk), it=items[pos], k=it.dir;
+    if(c.t==="cloze"){ const cl=clozeList(c.f)[k]||{a:""}; const im=c.img?imgTag(c.img):"";
+      return which==="q" ? {html:`${c.side==="f"?im:""}<div class="cz">${clozeHTML(c.f,k,false)}</div>`, text:"", lang:""}
+        : {html:`${c.side!=="f"?im:""}<div class="cz">${clozeHTML(c.f,k,true)}</div>${c.b?`<div class="a-note">${esc(c.b)}</div>`:""}`, text:clozePlain(c.f), lang:d.fl, check:cl.a}; }
+    if(c.t==="occ"){ const m=(c.m||[])[k]||{};
+      return which==="q" ? {html:`${c.f?`<div class="q-small">${esc(c.f)}</div>`:""}${occHTML(c,k,false)}`, text:"", lang:""}
+        : {html:`${occHTML(c,k,true)}${m.l?`<div class="a-text" style="margin-top:8px">${esc(m.l)}</div>`:""}${c.b?`<div class="a-note">${esc(c.b)}</div>`:""}`, text:m.l||"", lang:d.bl, check:m.l||""}; }
+    const rev=k===1;
     const qText = rev ? c.b : c.f, aText = rev ? c.f : c.b;
     const qLang = rev ? d.bl : d.fl, aLang = rev ? d.fl : d.bl;
     const imgOnQ = c.img && ((c.side==="f") !== rev), imgOnA = c.img && !imgOnQ;
     return which==="q" ? {html:`${imgOnQ?imgTag(c.img):""}${qText?`<div class="q-text">${esc(qText)}</div>`:""}`, text:qText, lang:qLang}
-      : {html:`${imgOnA?imgTag(c.img):""}<div class="a-text">${esc(aText)}</div>`, text:aText, lang:aLang};
+      : {html:`${imgOnA?imgTag(c.img):""}<div class="a-text">${esc(aText)}</div>`, text:aText, lang:aLang, check:aText};
   }
   const spk = (text,lang) => `${canSpeak && lang==="en"?`<button class="btn icon-btn ghost spk" data-act="say" data-t="${esc(text)}" data-l="${lang}" aria-label="Sesli oku">🔊</button>`:""}`;
 
@@ -373,10 +457,10 @@ function study(deckId, extra){
       hydrate(); if(cfg().audio) speak(q.lang==="en"?q.text:a.lang==="en"?a.text:"", "en");
       return;
     }
-    const mode=cfg().mode;
-    view(`${head}<div class="flash">${tag}
-      <div class="side q">${q.html}${spk(q.text,q.lang)}</div>
-      ${shown?`<div class="flash-line"></div><div class="side a">${a.html}${spk(a.text,a.lang)}</div>
+    const mode = cfg().mode==="type" && a.check ? "type" : "show";
+    view(`${head}<div class="flash ${c.t==="occ"?"flash-occ":""}">${tag}
+      ${shown&&c.t?"":`<div class="side q">${q.html}${spk(q.text,q.lang)}</div>`}
+      ${shown?`${c.t?"":`<div class="flash-line"></div>`}<div class="side a">${a.html}${spk(a.text,a.lang)}</div>
         ${typed!==null?`<p class="typed ${typed.ok?"ok":"no"}">${typed.ok?"✓ Doğru":"✗ Senin cevabın"}: <b>${esc(typed.v||"(boş)")}</b></p>`:""}
         ${c.h?`<p class="hintline">🧠 ${esc(c.h)}</p>`:""}
         ${c.x?`<p class="ex">“${esc(c.x)}” ${d.fl==="en"?spk(c.x,"en"):""}</p>`:""}`
@@ -389,7 +473,7 @@ function study(deckId, extra){
          <p class="muted center" style="font-size:.85rem">${mode==="type"?"Bilmiyorsan boş bırakıp kontrol et.":"Önce cevabı zihninde söyle, sonra çevir."}</p>`}`,
     acts={ say, undo,
       hint(){ hinted=true; draw(); },
-      show(){ if(mode==="type"){ const v=$("#ans").value; typed={v, ok:answerOk(v,a.text)}; } shown=true; draw(); if(cfg().audio && a.lang==="en") speak(a.text,"en"); },
+      show(){ if(mode==="type"){ const v=$("#ans").value; typed={v, ok:answerOk(v,a.check)}; } shown=true; draw(); if(cfg().audio && a.lang==="en") speak(a.text,"en"); },
       r(b){ rate(+b.dataset.g); } });
     hydrate();
     if(!shown){ if(cfg().audio && q.lang==="en") speak(q.text,"en"); const i=$("#ans"); if(i){ i.focus(); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); e.stopPropagation(); acts.show(); } }); } }
@@ -430,6 +514,9 @@ function study(deckId, extra){
 
 document.addEventListener("keydown", e=>{ if(!window.__keys) return; if(e.target.matches && e.target.matches("input,textarea,select")) return; window.__keys(e); });
 
+/* İngilizce modülü için ortak yardımcılar */
+H.cards = {addPreset, deckCards, deckById, speak, canSpeak, answerOk, aNorm, cfg, now, todayStart, firstSt, bars};
+
 /* ---------- yönlendirme ---------- */
 return [
   [/^#\/kartlar$/, home],
@@ -437,7 +524,7 @@ return [
   [/^#\/deste\/([\w-]+)$/, m=>deck(m[1])],
   [/^#\/deste\/([\w-]+)\/toplu$/, m=>bulk(m[1])],
   [/^#\/deste\/([\w-]+)\/foto$/, m=>photos(m[1])],
-  [/^#\/kart\/yeni\/([\w-]+)$/, m=>editCard(null,m[1])],
+  [/^#\/kart\/yeni\/([\w-]+)(?:\/(cloze|occ))?$/, m=>editCard(null,m[1],m[2])],
   [/^#\/kart\/([\w-]+)$/, m=>editCard(m[1])],
   [/^#\/calis$/, ()=>study(null)],
   [/^#\/calis\/([\w-]+)$/, m=>study(m[1])],

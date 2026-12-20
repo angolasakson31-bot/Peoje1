@@ -99,7 +99,7 @@ function router(){
   home(); setTab("#/");
 }
 function setTab(h){
-  const tab = /ders|hizli|bilim/.test(h)?"dersler": /saray|liste|yuru/.test(h)?"saray": /antrenman|plan/.test(h)?"antrenman": /kart|deste|calis/.test(h)?"kartlar": h==="#/"||h===""||h==="#"?"bugun":"";
+  const tab = /ders|hizli|bilim/.test(h)?"dersler": /saray|liste|yuru/.test(h)?"saray": /antrenman|plan/.test(h)?"antrenman": /kart|deste|calis|ingilizce/.test(h)?"kartlar": h==="#/"||h===""||h==="#"?"bugun":"";
   $$(".bottomnav a").forEach(a=>a.classList.toggle("active", a.dataset.tab===tab));
 }
 window.addEventListener("hashchange", router);
@@ -125,7 +125,7 @@ function home(){
     <h1>Unutmadan öğren.</h1>
     <p>Bu site, öğrenme araştırmalarının en güçlü bulduğu yöntemleri tek yerde toplar: <b>kendini test etmek</b>, <b>aralıklı tekrar</b> ve <b>hafıza sarayı</b>. Ne öğrenmek istediğini seç, gerisini zamanlayıcı halleder.</p>
     <a class="btn primary block" href="#/hizli">🏛️ 5 dakikada ilk hafıza sarayını kur</a>
-    <a class="btn block" style="margin-top:10px" href="#/kartlar/hazir">🇬🇧 İngilizce kelime öğrenmeye başla</a>
+    <a class="btn block" style="margin-top:10px" href="#/ingilizce/test">🇬🇧 İngilizce: seviyeni ölç, kelime öğren</a>
     <a class="btn ghost block" style="margin-top:10px" href="#/ders/10">📖 Önce nasıl öğrendiğimizi anlat (6 dk)</a>
   </section>`:`<section class="card hero">
     <div class="kicker">${greet} · ${new Date().toLocaleDateString("tr-TR",{weekday:"long", day:"numeric", month:"long"})}</div>
@@ -147,6 +147,7 @@ function home(){
     <a class="card tap" href="#/dersler"><h3>📖 Dersler</h3><small>${done}/${total} tamamlandı</small></a>
     <a class="card tap" href="#/antrenman"><h3>🎯 Antrenman</h3><small>Kelime, sayı, isim, Major</small></a>
   </div>
+  <a class="card tap" href="#/ingilizce" style="margin-top:12px"><h3>🇬🇧 İngilizce</h3><small>Seviye testi · A1–B2 desteler · dinle-yaz · cümlede boşluk · eşleştir</small></a>
 
   <div class="card" style="margin-top:14px">
     <h3>Bu site neden işe yarıyor?</h3>
@@ -464,6 +465,7 @@ function train(){
     <a class="card tap" href="#/antrenman/kelime"><h3>🔤 Kelime listesi</h3><small>Rastgele somut kelimeleri sırasıyla ezberle</small></a>
     <a class="card tap" href="#/antrenman/sayi"><h3>🔢 Sayı dizisi</h3><small>Şekil sistemiyle rakamları ezberle</small></a>
     <a class="card tap" href="#/antrenman/isim"><h3>🙂 İsim–yüz</h3><small>Yüzlere isim bağla, sonra karışık sırada hatırla</small></a>
+    <a class="card tap" href="#/ingilizce"><h3>🇬🇧 İngilizce pratik</h3><small>Dinle-yaz, cümlede boşluk, eşleştirme, telaffuz, seviye testi</small></a>
     <a class="card tap" href="#/antrenman/major"><h3>🔣 Major sistem</h3><small>Kendi 00–99 tablonu kur, sayı↔kelime çevirme pratiği</small></a>
     <a class="card tap" href="#/plan"><h3>📅 6 haftalık plan</h3><small>${S.plan.start?"Devam ediyor":"Henüz başlamadın"}</small></a>
     <h2 style="margin-top:22px">İstatistiklerin</h2>
@@ -931,7 +933,7 @@ function major(){
 
 /* ============ KARTLAR MODÜLÜ ============ */
 const H = {S:()=>S, save:()=>save(), view:(h,a)=>view(h,a), $, $$, esc, toast, uid, shuffle, todayKey, norm, lev, DAY, router:()=>router(), markActive:()=>markActive()};
-routes.unshift(...installCards(H));
+routes.unshift(...installCards(H), ...installEnglish(H));
 
 /* ============ BAŞLAT ============ */
 renderStreak();
