@@ -1,5 +1,5 @@
 /* Çevrimdışı çalışma + tekrar hatırlatmaları */
-const C = "hafiza-sarayi-v6";
+const C = "hafiza-sarayi-v7";
 const FILES = ["./", "index.html", "css/style.css", "js/data.js", "js/decks.js", "js/decks-en.js", "js/srs.js", "js/imgdb.js", "js/cards.js", "js/english.js", "js/blurt.js", "js/coach.js", "js/walkanim.js", "js/app.js", "icon.svg", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });

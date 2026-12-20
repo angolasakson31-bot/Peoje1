@@ -95,6 +95,7 @@ const routes = [
 function router(){
   clearTimers(); window.__keys=null; if("speechSynthesis" in window) try{ speechSynthesis.cancel(); }catch(e){}
   const h = location.hash || "#/";
+  app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter");   // yalnızca sayfa değişince yumuşak geçiş
   for(const [re,fn] of routes){ const m=h.match(re); if(m){ fn(m); setTab(h); return; } }
   home(); setTab("#/");
 }
@@ -345,7 +346,7 @@ function palace(id){
     ${ls.length?`<h3>Listeler</h3>${ls.map(l=>`<div class="card" style="padding:14px">
       <div class="spread"><b style="overflow-wrap:anywhere">${esc(l.title)}</b><small class="${l.due<=Date.now()?"":"muted"}" style="${l.due<=Date.now()?"color:var(--gold)":""}">Tekrar: ${fmtDue(l.due)}</small></div>
       <small class="muted">${l.items.length} öğe · ${l.reviews.length} tekrar yapıldı</small>
-      <div class="row" style="margin-top:10px"><a class="btn small primary" href="#/yuru/l/${l.id}/test">🧠 Kendini test et</a><a class="btn small" href="#/yuru/l/${l.id}">👀 Gözden geçir</a><button class="btn small danger" data-act="dell" data-id="${l.id}">Sil</button></div>
+      <div class="row" style="margin-top:10px"><a class="btn small primary" href="#/yuru/l/${l.id}/test">🧠 Test et</a><a class="btn small" href="#/yuru/l/${l.id}">👀 Gözden geçir</a><button class="btn small ghost" style="margin-left:auto;width:40px;padding:0" data-act="dell" data-id="${l.id}" aria-label="Listeyi sil" title="Listeyi sil">🗑️</button></div>
     </div>`).join("")}`:""}
 
     <h3 style="margin-top:18px">Duraklar <small class="muted">(yürüyüş sırası)</small></h3>
