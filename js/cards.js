@@ -264,7 +264,7 @@ function editCard(cid, dkNew, tNew){
       <p class="muted" style="font-size:.9rem">Bir fotoğraf seç (harita, anatomi şeması, tablo, profil çizimi…), sonra gizlemek istediğin yerlerin üzerinde <b>parmağınla/fareyle kutu çiz</b>. Her kutu ayrı bir soru olur. Kutulara ad yazarsan "yazarak cevapla" modunda da çalışır.</p>
       ${photoRow}
       <div id="oc" class="occ-wrap occ-edit" ${hasImg()?"":"hidden"}>${prevImg("occ-img")}${masks.map((m,i)=>`<div class="occ-m" style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%">${i+1}</div>`).join("")}</div>
-      <div id="mlist">${masks.length?masks.map((m,i)=>`<div class="row mrow2"><b>${i+1}</b><input type="text" data-mi="${i}" value="${esc(m.l||"")}" placeholder="Ad (isteğe bağlı) — örn. Ankara"><button class="btn small ghost" data-act="mdel" data-i="${i}" aria-label="Sil">✕</button></div>`).join("")
+      <div id="mlist">${masks.length?masks.map((m,i)=>`<div class="row mrow2"><b>${i+1}</b><input type="text" data-mi="${i}" value="${esc(m.l||"")}" placeholder="Ad (örn. Ankara)"><button class="btn small ghost" data-act="mdel" data-i="${i}" aria-label="Sil">✕</button></div>`).join("")
         : (hasImg()?`<p class="muted">Henüz kutu yok — fotoğrafın üzerinde sürükle.</p>`:"")}</div>
       <label for="ef">Soru / başlık <small class="muted">(isteğe bağlı)</small></label><input type="text" id="ef" value="${esc(F.f)}" placeholder="örn. Bu bölge hangi organ?">
       <label for="eb">Not <small class="muted">(isteğe bağlı)</small></label><textarea id="eb" rows="2">${esc(F.b)}</textarea>`;
@@ -515,7 +515,7 @@ function study(deckId, extra){
 document.addEventListener("keydown", e=>{ if(!window.__keys) return; if(e.target.matches && e.target.matches("input,textarea,select")) return; window.__keys(e); });
 
 /* İngilizce modülü için ortak yardımcılar */
-H.cards = {addPreset, deckCards, deckById, speak, canSpeak, answerOk, aNorm, cfg, now, todayStart, firstSt, bars};
+H.cards = {addPreset, deckCards, deckById, speak, canSpeak, answerOk, aNorm, cfg, now, todayStart, firstSt, bars, clozeList, clozePlain, addCard, newDeck, dirsOf};
 
 /* ---------- yönlendirme ---------- */
 return [

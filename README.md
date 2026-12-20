@@ -15,7 +15,8 @@
   - İstatistik: önümüzdeki 7 günün yükü, son 14 gün, gerçek hatırlama oranı, olgun kart sayısı.
 - **🇬🇧 İngilizce merkezi** — 3 dakikalık seviye testi (A1–B2, bildiğin kelimeler otomatik atlanır), seviye ilerlemesi, **dinle-yaz** (kelime ve cümle dikte, yavaş okuma), **cümlede boşluk** (kelimeyi bağlamda doğru biçimiyle üret), **eşleştirme** oyunu, **telaffuz** (Chrome'da konuşma tanıma). Yanlış yapılan kelimeler bugünkü kart tekrarına eklenir.
 - **📖 17 ders, 3 kurs** — *Nasıl öğrenilir?* (unutma eğrisi, test, aralık, karıştırma, üretme, uyku) · *Hafıza sarayı kursu* (9 ders) · *İleri teknikler* (anahtar kelime yöntemi, Major sistem, PAO, metin/tarih/formül). Her dersin sonunda mini test.
-- **🏛️ Saray kurucu** — Saraylar, duraklar, listeler; yürüyüş ve test modu; listeler için aralıklı tekrar.
+- **🏛️ Saray kurucu** — Saraylar, duraklar, listeler; yürüyüş ve test modu; listeler için aralıklı tekrar. **Animasyonlu yürüyüş:** kıvrılan yolda durak durak yürüyen karakter, duraklarda beliren nesneler, otomatik yürüyüş; test modunda duraklar "?" ile gelir (sade görünüme tek dokunuşla geçilir, "hareketi azalt" ayarına uyar).
+- **📝 Boş sayfa** — Bir konuyu (kendi notun, bir deste ya da saray listesi) bakmadan yaz; uygulama kaynakla karşılaştırır, eksik cümleleri boşluk doldurma kartına çevirir, kaçırılan kartları bugüne alır; konuyu 1-3-7-14-30 gün aralıklarla yeniden yazdırır (Karpicke & Blunt, 2011).
 - **🎯 Antrenman** — Kelime, sayı (şekil sistemi veya kendi Major tablon), isim–yüz (çizimle üretilen yüzler), **Major sistem** (00–99 tablosu kurma, otomatik doğrulama ve öneriler, sayı↔kelime çevirme pratiği, tabloyu karta çevirme); yöntemsiz/sarayla karşılaştırma ve grafik.
 - **📅 6 haftalık plan** — Dresler ve ark. (2017) çalışmasındaki eğitim süresine göre günlük görevler.
 - **🔔 Hatırlatma** — Takvime günlük hatırlatma (.ics), bildirim ve uygulama simgesinde sayı.
@@ -36,6 +37,8 @@ js/decks-en.js      İngilizce A2/B1/B2 ve kalıp cümle desteleri
 js/srs.js           FSRS-5 aralıklı tekrar zamanlayıcısı
 js/imgdb.js         kart fotoğrafları (IndexedDB), küçültme
 js/cards.js         desteler, kart türleri (temel/boşluk/fotoğrafta gizleme), çalışma oturumu, istatistik
+js/walkanim.js      animasyonlu saray yürüyüşü (SVG sahne)
+js/blurt.js         boş sayfa (serbest hatırlama) ve karşılaştırma
 js/english.js       İngilizce merkezi: seviye testi, dikte, cümlede boşluk, eşleştirme, telaffuz
 js/app.js           yönlendirme, ana sayfa, dersler, saray, antrenman, Major, isim–yüz, hatırlatmalar
 sw.js               çevrimdışı önbellek, bildirim tıklama, periyodik kontrol
@@ -61,6 +64,8 @@ Birkaç dakika sonra site `https://angolasakson31-bot.github.io/Peoje1/` adresin
 - McCarty (1980), *JEP: Human Learning and Memory* — Visual imagery mnemonic for face–name associations
 - Qureshi ve ark. (2014), *Advances in Physiology Education* — The method of loci in endocrinology teaching
 - Dunlosky ve ark. (2013), *Psychological Science in the Public Interest* — Improving students' learning with effective learning techniques
+- Karpicke & Blunt (2011), *Science* — Retrieval practice produces more learning than elaborative studying with concept mapping
+- Höffler & Leutner (2007), *Learning and Instruction* — Instructional animation versus static pictures: A meta-analysis
 - Karpicke & Roediger (2008), *Science* — The critical importance of retrieval for learning
 - Kornell & Bjork (2008), *Psychological Science* — Learning concepts and categories: Is spacing the enemy of induction?
 - Slamecka & Graf (1978), *JEP: HLM* — The generation effect

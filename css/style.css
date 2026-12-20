@@ -220,3 +220,50 @@ input[type=time]{padding:12px 10px;min-height:48px;border-radius:12px;border:1px
 .match .btn{margin:0;min-height:52px;font-size:.95rem;overflow-wrap:anywhere}
 .mt.sel{border-color:var(--gold);background:rgba(233,185,73,.15)}
 .mt.ok{opacity:.45}
+
+/* animasyonlu saray yürüyüşü */
+.scene{margin:6px -4px 10px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#121029;touch-action:pan-y}
+.scene svg.wa{display:block;width:100%;height:min(46dvh,420px)}
+.wa-road{fill:none;stroke:#2f2c63;stroke-width:26;stroke-linecap:round}
+.wa-dash{fill:none;stroke:#4a4690;stroke-width:2;stroke-dasharray:6 9}
+.wa-done{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;opacity:.85}
+.wa-node{fill:#2b2956;stroke:#4a4690;stroke-width:3;transition:stroke .3s,fill .3s}
+.wa-stop .wa-glow{opacity:0;transition:opacity .4s}
+.wa-stop.cur .wa-glow{opacity:1;animation:waGlow 2s ease-in-out infinite}
+.wa-stop.cur .wa-node{stroke:var(--gold);fill:#3a3570}
+.wa-stop.past .wa-node{stroke:var(--teal)}
+.wa-stop.ok .wa-node{stroke:var(--green);fill:#1f3d35}.wa-stop.no .wa-node{stroke:var(--red);fill:#4a2333}
+.wa-lbl{fill:var(--text);font-size:12px;font-weight:700;paint-order:stroke;stroke:#121029;stroke-width:4px}
+.wa-gtxt{fill:var(--gold);font-size:10px;font-weight:800;letter-spacing:.15em}
+.wa-deco{opacity:.55}
+.wa-card{fill:#fffaf0;stroke:var(--gold);stroke-width:2.5}
+.wa-bub.ok .wa-card{stroke:var(--green)}.wa-bub.no .wa-card{stroke:var(--red)}
+.wa-tie{stroke:var(--gold);stroke-width:2.5;stroke-dasharray:3 3}
+.wa-itxt{fill:#1b1630;font-size:13px;font-weight:800}
+.wa-bub{transform-box:fill-box;transform-origin:center}
+.wa-bub.pop{animation:waPop .55s cubic-bezier(.2,1.6,.4,1) both, waFloat 2.6s ease-in-out .55s infinite}
+.wa-bub.q{animation:waPulse 1.4s ease-in-out infinite}
+#wa-walker.moving .wa-man{animation:waBob .32s ease-in-out infinite alternate}
+.wa-man{transform-box:fill-box;transform-origin:bottom center}
+@keyframes waPop{0%{transform:scale(0) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes waFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes waPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes waBob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-4px) rotate(4deg)}}
+@keyframes waGlow{0%,100%{opacity:.6}50%{opacity:1}}
+.wpanel{text-align:center;min-height:150px}
+.wpanel .where{font-size:.95rem;color:var(--teal);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.wpanel .wbig{font-family:var(--serif);font-size:2.1rem;color:var(--gold2);margin:.15em 0;overflow-wrap:anywhere;animation:waPop .45s cubic-bezier(.2,1.6,.4,1) both}
+.wpanel .reveal{margin:10px 0}
+.wpanel .row{margin-top:8px}
+@media (prefers-reduced-motion: reduce){ .wa-bub.pop,.wa-bub.q,.wpanel .wbig,#wa-walker.moving .wa-man,.wa-stop.cur .wa-glow{animation:none} }
+
+/* boş sayfa */
+.btimer{font-variant-numeric:tabular-nums;font-size:1.3rem;color:var(--gold2)}.btimer.low{color:var(--red)}
+.bwrite{min-height:42dvh;font-size:1.02rem;line-height:1.6}
+.bunit{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;cursor:pointer;color:var(--text);font:inherit}
+.bunit .bi{font-weight:800;min-width:1.2em}
+.bunit.s2{border-color:rgba(110,231,160,.5)}.bunit.s2 .bi{color:var(--green)}
+.bunit.s1{border-color:rgba(233,185,73,.5)}.bunit.s1 .bi{color:var(--gold)}
+.bunit.s0{border-color:rgba(255,122,122,.5)}.bunit.s0 .bi{color:var(--red)}
+.kw{font-weight:700;color:var(--red)}.kw.ok{color:var(--green)}
+.center{text-align:center}

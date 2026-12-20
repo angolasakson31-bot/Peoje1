@@ -4,7 +4,7 @@
 
 /* ============ DEPOLAMA ============ */
 const KEY = "hafizaSarayi_v1";
-const defCfg = () => ({newPerDay:10, ret:0.9, mode:"show", audio:true, intro:true, mix:true});
+const defCfg = () => ({newPerDay:10, ret:0.9, mode:"show", audio:true, intro:true, mix:true, walkAnim:true});
 const blank = () => ({palaces:[], lists:[], sessions:[], lessons:{}, plan:{start:null, done:{}}, days:[], quickDone:false, rem:{notify:false, time:"20:00", last:0},
   decks:[], cards:[], revlog:[], newDay:{}, cfg:defCfg(), major:{}});
 let S = load();
@@ -99,7 +99,7 @@ function router(){
   home(); setTab("#/");
 }
 function setTab(h){
-  const tab = /ders|hizli|bilim/.test(h)?"dersler": /saray|liste|yuru/.test(h)?"saray": /antrenman|plan/.test(h)?"antrenman": /kart|deste|calis|ingilizce/.test(h)?"kartlar": h==="#/"||h===""||h==="#"?"bugun":"";
+  const tab = /ders|hizli|bilim/.test(h)?"dersler": /saray|liste|yuru/.test(h)?"saray": /antrenman|plan|bos-sayfa/.test(h)?"antrenman": /kart|deste|calis|ingilizce/.test(h)?"kartlar": h==="#/"||h===""||h==="#"?"bugun":"";
   $$(".bottomnav a").forEach(a=>a.classList.toggle("active", a.dataset.tab===tab));
 }
 window.addEventListener("hashchange", router);
@@ -379,13 +379,13 @@ function listNew(pid){
   const p=getPalace(pid); if(!p){ location.hash="#/saray"; return; }
   view(`<a href="#/saray/${pid}" class="muted">← ${esc(p.name)}</a>
     <h1>Liste ezberle</h1>
-    <p class="muted">Her durağa bir öğe yaz. İstersen yanına kurduğun görüntüyü de not et — yazmak, görüntüyü netleştirir. Boş bıraktığın duraklar atlanır.</p>
+    <p class="muted">Her durağa bir öğe yaz. Altındaki kutuya istersen o öğeyi durakta nasıl canlandırdığını yaz (örn. <i>buzdolabından süt şelalesi akıyor</i>) — yazmak, görüntüyü netleştirir. Boş bıraktığın duraklar atlanır.</p>
     <label for="tt">Liste adı</label><input id="tt" type="text" placeholder="Örn. Pazar alışverişi" value="Liste ${todayKey()}">
     <div class="row" style="margin:12px 0"><button class="btn small" data-act="rnd">🎲 Rastgele kelimelerle doldur</button><button class="btn small" data-act="bulk">📋 Toplu yapıştır</button></div>
     <div id="rows">${p.loci.map((l,i)=>`<div class="card" style="padding:12px;margin-bottom:10px">
       <div class="kicker">${i+1}. ${esc(l.name)}</div>
       <input type="text" class="it" data-i="${i}" placeholder="Öğe" style="margin-top:6px" autocomplete="off">
-      <input type="text" class="im" data-i="${i}" placeholder="Görüntün (opsiyonel): örn. buzdolabından süt şelalesi akıyor" style="margin-top:6px;font-size:.92rem" autocomplete="off">
+      <textarea class="im" data-i="${i}" rows="2" placeholder="Görüntün (isteğe bağlı) — örn. buzdolabından süt şelalesi akıyor" style="margin-top:6px;font-size:.92rem;min-height:0"></textarea>
     </div>`).join("")}</div>
     <button class="btn primary block" data-act="save">Kaydet ve yürü →</button>`,
   { rnd(){ const w=pick(DATA.words,p.loci.length); $$(".it").forEach((el,i)=>el.value=w[i]); },
@@ -407,10 +407,14 @@ function walk(kind,id,test){
   else { list=S.lists.find(l=>l.id===id); if(!list) return palaces(); stops=list.items; title=list.title; back="#/saray/"+list.palaceId; }
   if(!stops.length){ location.hash=back; return; }
   let i=0, shown=!test, marks=new Array(stops.length).fill(null);
+  const anim = S.cfg.walkAnim!==false && window.WalkAnim;
+  const head = () => `<div class="spread"><a href="${back}" class="muted">← Çık</a><small class="muted" style="overflow-wrap:anywhere">${esc(title)}</small>
+      <button class="btn small ghost" data-act="tog" title="Görünümü değiştir">${anim?"📄 Sade":"🎬 Animasyon"}</button></div>`;
+  const tog = () => { S.cfg.walkAnim = !anim; save(); walk(kind,id,test); };
 
   function draw(){
     const s=stops[i];
-    view(`<div class="spread"><a href="${back}" class="muted">← Çık</a><small class="muted">${esc(title)}</small></div>
+    view(`${head()}
       <div class="progress" style="margin:10px 0"><i style="width:${(i+1)/stops.length*100}%"></i></div>
       <div class="stage" id="stg">
         <div class="counter">${i+1} / ${stops.length}${test?" · Test modu":""}</div>
@@ -422,11 +426,48 @@ function walk(kind,id,test){
       ${test && shown ? `<div class="row"><button class="btn danger" style="flex:1" data-act="mark" data-v="0">✗ Hatırlamadım</button><button class="btn primary" style="flex:1" data-act="mark" data-v="1">✓ Hatırladım</button></div>`
         : test ? "" : `<div class="row"><button class="btn" style="flex:1" data-act="prev" ${i?"":"disabled"}>← Önceki</button><button class="btn primary" style="flex:1" data-act="next">${i<stops.length-1?"Sonraki →":"Bitir"}</button></div>
           <p class="muted" style="text-align:center;font-size:.85rem">İpucu: sağa-sola kaydırabilirsin</p>`}`,
-    { show(){ shown=true; draw(); },
+    { tog, show(){ shown=true; draw(); },
       mark(b){ marks[i]=b.dataset.v==="1"; if(i<stops.length-1){ i++; shown=false; draw(); } else finish(); },
       prev(){ if(i>0){ i--; draw(); } },
       next(){ if(i<stops.length-1){ i++; draw(); } else finish(); } });
     if(!test) onSwipe($("#stg"), ()=>ACT.next(), ()=>ACT.prev());
+  }
+
+  /* --- animasyonlu yürüyüş --- */
+  function animated(){
+    let busy=true, auto=false, arrived=false;
+    view(`${head()}
+      <div class="progress" style="margin:10px 0"><i id="wprog" style="width:0%"></i></div>
+      <div class="scene" id="scene"></div>
+      <div id="wpanel" class="wpanel"></div>`, {});
+    const sc = WalkAnim.create($("#scene"), stops);
+    const panel = () => {
+      const s=stops[i], last=i===stops.length-1; $("#wprog").style.width=((i+(arrived?1:0))/stops.length*100)+"%";
+      let h = `<div class="counter muted">${i+1} / ${stops.length}${test?" · Test modu":""}</div><div class="where">📍 ${esc(s.locus)}</div>`;
+      if(!arrived) h += `<p class="hint muted">Yürüyorsun…</p>`;
+      else if(kind==="p") h += `<p class="hint">Bu durağı zihninde net gör: rengi, ışığı, yanında ne var?</p>`;
+      else if(shown) h += `<div class="big wbig">${esc(s.text)}</div>${s.img?`<p class="hint">🎬 ${esc(s.img)}</p>`:`<p class="hint">Sahneyi canlandır: ${esc(s.text)} bu durakta ne yapıyor? Abart, hareket ettir, ses ver.</p>`}`;
+      else h += `<div class="reveal" data-act="show">Burada ne vardı? <b>Önce hatırla</b>, sonra dokun</div>`;
+      if(arrived){
+        if(test && shown) h += `<div class="row"><button class="btn danger" style="flex:1" data-act="mark" data-v="0">✗ Hatırlamadım</button><button class="btn primary" style="flex:1" data-act="mark" data-v="1">✓ Hatırladım</button></div>`;
+        else if(!test) h += `<div class="row"><button class="btn" data-act="prev" ${i?"":"disabled"} aria-label="Önceki">←</button>
+          <button class="btn ${auto?"primary":""}" data-act="auto">${auto?"⏸ Durdur":"▶ Otomatik"}</button>
+          <button class="btn primary" style="flex:1" data-act="next">${last?"Bitir ✓":"Yürü →"}</button></div>`;
+      }
+      $("#wpanel").innerHTML = h;
+    };
+    const arrive = () => { busy=false; arrived=true; sc.bubble(i, kind==="p"?"none":shown?"shown":"hidden", stops[i].text); panel();
+      if(auto && !test) later(()=>{ if(auto && arrived && $("#scene")) go(i+1); }, kind==="p"?2600:4200); };
+    const go = j => { if(busy) return; if(j>=stops.length){ auto=false; return finish(); }
+      busy=true; arrived=false; i=j; shown=!test; panel(); sc.moveTo(j, arrive); };
+    ACT = { tog,
+      show(){ shown=true; sc.bubble(i,"shown",stops[i].text); panel(); },
+      mark(b){ const ok=b.dataset.v==="1"; marks[i]=ok; sc.mark(i,ok); sc.bubble(i,"shown",stops[i].text,ok); go(i+1); },
+      prev(){ if(busy||!i) return; i--; sc.jump(i); arrive(); },
+      next(){ go(i+1); },
+      auto(){ auto=!auto; panel(); if(auto) later(()=>{ if(auto && arrived) go(i+1); }, 600); } };
+    onSwipe($("#scene"), ()=>ACT.next(), ()=>ACT.prev());
+    i=0; shown=!test; panel(); later(()=>sc.moveTo(0, arrive), 350);
   }
 
   function finish(){
@@ -452,7 +493,7 @@ function walk(kind,id,test){
       ${miss.length?`<div class="card"><h3>Güçlendir</h3><p class="muted">Bu duraklardaki görüntüleri daha abartılı, hareketli ve duyusal yap:</p>${miss.map(s=>`<div class="res-item no"><span>${esc(s.locus)}</span><b>${esc(s.text)}</b></div>`).join("")}</div>`:""}
       <a class="btn primary block" href="${back}">Saraya dön</a>`);
   }
-  draw();
+  anim ? animated() : draw();
 }
 
 /* ============ ANTRENMAN ============ */
@@ -465,6 +506,7 @@ function train(){
     <a class="card tap" href="#/antrenman/kelime"><h3>🔤 Kelime listesi</h3><small>Rastgele somut kelimeleri sırasıyla ezberle</small></a>
     <a class="card tap" href="#/antrenman/sayi"><h3>🔢 Sayı dizisi</h3><small>Şekil sistemiyle rakamları ezberle</small></a>
     <a class="card tap" href="#/antrenman/isim"><h3>🙂 İsim–yüz</h3><small>Yüzlere isim bağla, sonra karışık sırada hatırla</small></a>
+    <a class="card tap" href="#/bos-sayfa"><h3>📝 Boş sayfa</h3><small>Bir konuyu bakmadan yaz, eksiklerini gör, karta çevir</small></a>
     <a class="card tap" href="#/ingilizce"><h3>🇬🇧 İngilizce pratik</h3><small>Dinle-yaz, cümlede boşluk, eşleştirme, telaffuz, seviye testi</small></a>
     <a class="card tap" href="#/antrenman/major"><h3>🔣 Major sistem</h3><small>Kendi 00–99 tablonu kur, sayı↔kelime çevirme pratiği</small></a>
     <a class="card tap" href="#/plan"><h3>📅 6 haftalık plan</h3><small>${S.plan.start?"Devam ediyor":"Henüz başlamadın"}</small></a>
@@ -933,7 +975,7 @@ function major(){
 
 /* ============ KARTLAR MODÜLÜ ============ */
 const H = {S:()=>S, save:()=>save(), view:(h,a)=>view(h,a), $, $$, esc, toast, uid, shuffle, todayKey, norm, lev, DAY, router:()=>router(), markActive:()=>markActive()};
-routes.unshift(...installCards(H), ...installEnglish(H));
+routes.unshift(...installCards(H), ...installEnglish(H), ...installBlurt(H));
 
 /* ============ BAŞLAT ============ */
 renderStreak();
