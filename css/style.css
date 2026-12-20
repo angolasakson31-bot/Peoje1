@@ -134,3 +134,58 @@ summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:
 .face-cell.res-item{margin:0;justify-content:center}
 .face-cell svg{max-width:100%;height:auto}
 input[type=time]{padding:12px 10px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color-scheme:dark}
+
+/* 5 sekmeli alt menü */
+.bottomnav{grid-template-columns:repeat(5,1fr)}
+.bottomnav a{font-size:.7rem}
+.center{text-align:center}
+
+/* desteler */
+.card.deck-row{display:flex;gap:12px;align-items:center}
+.deck-ico{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--bg2);font-size:1.4rem}
+.deck-counts{display:flex;gap:8px;font-variant-numeric:tabular-nums;font-weight:700}
+.deck-counts span{min-width:34px;text-align:center;padding:4px 6px;border-radius:8px;background:var(--bg2)}
+.c-due{color:var(--gold)} .c-new{color:var(--teal)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center}
+.mini b{display:block;font-family:var(--serif);font-size:1.4rem}
+.mini small{font-size:.75rem;color:var(--muted)}
+.card-row{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:10px;align-items:center;padding:10px 12px;margin:6px 0;border-radius:12px;background:var(--bg2);color:inherit;text-decoration:none;border:1px solid transparent}
+.card-row:active{border-color:var(--gold)}
+.card-row .cr-f{font-weight:600;overflow-wrap:anywhere}
+.card-row .cr-b{color:var(--muted);overflow-wrap:anywhere;font-size:.92rem}
+.card-row .cr-d{color:var(--muted);font-size:.75rem}
+.thumb-img{width:40px;height:40px;object-fit:cover;border-radius:8px;display:block}
+.card-row:not(:has(.thumb)){grid-template-columns:1fr 1fr auto}
+
+/* çalışma kartı */
+.flash{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 18px;min-height:46dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin-bottom:14px}
+.flash .side{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.flash .q-text{font-family:var(--serif);font-size:2rem;line-height:1.25;color:var(--gold2);overflow-wrap:anywhere;white-space:pre-wrap}
+.flash .a-text{font-size:1.45rem;font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
+.flash-line{width:60%;height:1px;background:var(--line);margin:16px 0}
+.flash .ex{color:var(--muted);font-style:italic;margin:.8em 0 0}
+.flash label{align-self:stretch}
+.flash textarea{min-height:60px}
+.card-img{max-width:100%;max-height:38dvh;border-radius:12px;display:block;margin:0 auto 8px;object-fit:contain;background:#fff}
+.spk{font-size:1.1rem}
+.hintline{background:var(--bg2);border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:8px 12px;margin:14px 0 0;text-align:left;align-self:stretch}
+.typed{margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg2)}
+.typed.ok{color:var(--green)} .typed.no{color:var(--red)}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rate .btn{flex-direction:column;gap:0;padding:8px 4px;min-height:58px}
+.rate .btn small{font-weight:400;opacity:.8;font-size:.78rem}
+.rate .r1{border-color:var(--red)} .rate .r2{border-color:#e0a050} .rate .r3{border-color:var(--green)} .rate .r4{border-color:var(--teal)}
+.rate .btn.sug{outline:3px solid var(--gold);outline-offset:1px}
+
+/* Major */
+.major-map{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.major-map div{background:var(--bg2);border-radius:10px;padding:6px 2px;text-align:center;font-size:.8rem}
+.major-map b{display:block;font-family:var(--serif);font-size:1.3rem;color:var(--gold)}
+.mrow{display:grid;grid-template-columns:36px 1fr 70px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.mrow b{font-family:var(--serif);color:var(--gold);font-size:1.1rem}
+.mrow input{min-height:40px;padding:8px 10px}
+.mok{font-size:.8rem;text-align:center} .mok.ok{color:var(--green)} .mok.no{color:var(--red)}
+.msug{grid-column:2/4}
+.msug .chip{min-height:32px;padding:4px 10px;font-size:.85rem}
+@media (min-width:640px){ .flash .q-text{font-size:2.6rem} }

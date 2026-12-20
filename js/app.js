@@ -4,12 +4,15 @@
 
 /* ============ DEPOLAMA ============ */
 const KEY = "hafizaSarayi_v1";
-const blank = () => ({palaces:[], lists:[], sessions:[], lessons:{}, plan:{start:null, done:{}}, days:[], quickDone:false, rem:{notify:false, time:"20:00", last:0}});
+const defCfg = () => ({newPerDay:10, ret:0.9, mode:"show", audio:true, intro:true, mix:true});
+const blank = () => ({palaces:[], lists:[], sessions:[], lessons:{}, plan:{start:null, done:{}}, days:[], quickDone:false, rem:{notify:false, time:"20:00", last:0},
+  decks:[], cards:[], revlog:[], newDay:{}, cfg:defCfg(), major:{}});
 let S = load();
 function load(){
-  try{ const s = JSON.parse(localStorage.getItem(KEY)); return Object.assign(blank(), s||{}); }
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); return fix(s); }
   catch(e){ return blank(); }
 }
+function fix(s){ const o=Object.assign(blank(), s||{}); o.cfg=Object.assign(defCfg(), o.cfg||{}); o.rem=Object.assign({notify:false,time:"20:00",last:0}, o.rem||{}); return o; }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("Kaydedilemedi (depolama dolu olabilir)"); } clearTimeout(save._r); save._r=setTimeout(syncReminders,300); }
 
 /* ============ YARDIMCILAR ============ */
@@ -85,17 +88,18 @@ const routes = [
   [/^#\/antrenman\/kelime$/, ()=>drill("kelime")],
   [/^#\/antrenman\/sayi$/, ()=>drill("sayi")],
   [/^#\/antrenman\/isim$/, nameDrill],
+  [/^#\/antrenman\/major$/, major],
   [/^#\/bilim$/, science],
   [/^#\/plan$/, plan],
 ];
 function router(){
-  clearTimers();
+  clearTimers(); window.__keys=null; if("speechSynthesis" in window) try{ speechSynthesis.cancel(); }catch(e){}
   const h = location.hash || "#/";
   for(const [re,fn] of routes){ const m=h.match(re); if(m){ fn(m); setTab(h); return; } }
   home(); setTab("#/");
 }
 function setTab(h){
-  const tab = /ders|hizli/.test(h)?"dersler": /saray|liste|yuru/.test(h)?"saray": /antrenman|plan/.test(h)?"antrenman": /bilim/.test(h)?"bilim":"";
+  const tab = /ders|hizli|bilim/.test(h)?"dersler": /saray|liste|yuru/.test(h)?"saray": /antrenman|plan/.test(h)?"antrenman": /kart|deste|calis/.test(h)?"kartlar": h==="#/"||h===""||h==="#"?"bugun":"";
   $$(".bottomnav a").forEach(a=>a.classList.toggle("active", a.dataset.tab===tab));
 }
 window.addEventListener("hashchange", router);
@@ -106,67 +110,82 @@ const dueLists = () => S.lists.filter(l => l.due <= Date.now());
 const lessonsDone = () => DATA.lessons.filter(l=>S.lessons[l.id]).length;
 const getPalace = id => S.palaces.find(p=>p.id===id);
 
-/* ============ ANA SAYFA ============ */
+/* ============ ANA SAYFA (BUGÜN) ============ */
 function home(){
   const done = lessonsDone(), total = DATA.lessons.length;
-  const due = dueLists();
-  const nextLesson = DATA.lessons.find(l=>!S.lessons[l.id]);
+  const due = dueLists(), ct = H.cardsToday();
+  const nextLesson = COURSES.map(c=>c.ids.map(id=>DATA.lessons.find(l=>l.id===id))).flat().find(l=>l && !S.lessons[l.id]);
   const pd = planDayInfo();
+  const fresh = !S.quickDone && !ct.decks && !done;
+  const work = ct.due + ct.nw;
+  const hr = new Date().getHours(), greet = hr<6?"İyi geceler":hr<12?"Günaydın":hr<18?"İyi günler":"İyi akşamlar";
   view(`
-  <section class="card hero">
-    <div class="kicker">Bilimsel · Pratik · Telefonunda</div>
-    <h1>Hafızan bir saray olsun.</h1>
-    <p>2500 yıllık loci yöntemi, bugün beyin görüntüleme çalışmalarıyla destekleniyor. Bildiğin bir mekânı zihinsel dolaba çevir, listeleri kâğıtsız ezberle.</p>
-    ${S.quickDone ? `<a class="btn primary block" href="${nextLesson?`#/ders/${nextLesson.id}`:"#/antrenman"}">${nextLesson?`Devam et: ${esc(nextLesson.title)}`:"Antrenmana devam"}</a>`
-      : `<a class="btn primary block" href="#/hizli">İlk sarayını 5 dakikada kur →</a>`}
-  </section>
+  ${fresh?`<section class="card hero">
+    <div class="kicker">Bilimsel · Kolay · Telefonunda</div>
+    <h1>Unutmadan öğren.</h1>
+    <p>Bu site, öğrenme araştırmalarının en güçlü bulduğu yöntemleri tek yerde toplar: <b>kendini test etmek</b>, <b>aralıklı tekrar</b> ve <b>hafıza sarayı</b>. Ne öğrenmek istediğini seç, gerisini zamanlayıcı halleder.</p>
+    <a class="btn primary block" href="#/hizli">🏛️ 5 dakikada ilk hafıza sarayını kur</a>
+    <a class="btn block" style="margin-top:10px" href="#/kartlar/hazir">🇬🇧 İngilizce kelime öğrenmeye başla</a>
+    <a class="btn ghost block" style="margin-top:10px" href="#/ders/10">📖 Önce nasıl öğrendiğimizi anlat (6 dk)</a>
+  </section>`:`<section class="card hero">
+    <div class="kicker">${greet} · ${new Date().toLocaleDateString("tr-TR",{weekday:"long", day:"numeric", month:"long"})}</div>
+    <h1 style="margin-bottom:.2em">${work+due.length?"Bugünün çalışması":"Bugünlük tamam 🎉"}</h1>
+    ${work+due.length?`<p class="muted" style="margin-top:0">${[ct.due?ct.due+" kart tekrarı":"", ct.nw?ct.nw+" yeni kart":"", due.length?due.length+" saray listesi":""].filter(Boolean).join(" · ")} · ~${Math.max(1,Math.round((ct.due*8+ct.nw*25)/60)+due.length*2)} dk</p>
+      ${work?`<a class="btn primary block" href="#/calis">▶ Kartları çalış (${work})</a>`:""}
+      ${due.length?`<a class="btn ${work?"":"primary"} block" style="margin-top:10px" href="#/yuru/l/${due[0].id}/test">🏛️ Saray tekrarı (${due.length})</a>`:""}`
+    :`<p class="muted" style="margin-top:0">Tekrarı gelen her şeyi bitirdin. Unutma eğrisi senin için çalışıyor — yarın yine gel.</p>
+      <div class="row"><a class="btn" style="flex:1" href="#/kartlar">+ Yeni kart ekle</a><a class="btn" style="flex:1" href="#/antrenman">🎯 Antrenman</a></div>`}
+  </section>`}
 
-  ${due.length?`<a class="card tap" href="#/yuru/l/${due[0].id}/test" style="border-color:var(--gold)">
-    <div class="kicker" style="color:var(--gold)">Tekrar zamanı</div>
-    <h3>${due.length} liste seni bekliyor</h3><p class="muted">Aralıklı tekrar: şimdi hatırlamak, unutmayı yavaşlatır. Başlamak için dokun.</p></a>`:""}
+  ${pd?`<a class="card tap" href="#/plan"><div class="kicker">6 haftalık plan · ${pd.day}. gün</div><h3>${esc(pd.task)}</h3><p class="muted" style="margin:0">${pd.doneToday?"✅ Bugün tamamlandı":"Bugünün görevi"}</p></a>`:""}
 
-  ${pd?`<a class="card tap" href="#/plan"><div class="kicker">6 haftalık plan · ${pd.day}. gün</div><h3>${esc(pd.task)}</h3><p class="muted">${pd.doneToday?"✅ Bugün tamamlandı":"Bugünün görevi"}</p></a>`:""}
-
-  <div class="card">
-    <div class="spread"><h3 style="margin:0">Derslerin</h3><span class="muted">${done}/${total}</span></div>
-    <div class="progress" style="margin:10px 0 4px"><i style="width:${done/total*100}%"></i></div>
-  </div>
+  ${nextLesson && !fresh?`<a class="card tap" href="#/ders/${nextLesson.id}"><div class="kicker">Sıradaki ders · ${nextLesson.mins} dk</div><h3 style="margin:0">${esc(nextLesson.title)}</h3></a>`:""}
 
   <div class="grid2">
-    <a class="card tap" href="#/dersler"><h3>📖 Dersler</h3><small>${total} kısa ders, her birinde mini test</small></a>
+    <a class="card tap" href="#/kartlar"><h3>🗂️ Kartlar</h3><small>${ct.total} kart · ${ct.decks} deste</small></a>
     <a class="card tap" href="#/saray"><h3>🏛️ Sarayım</h3><small>${S.palaces.length} saray · ${S.lists.length} liste</small></a>
-    <a class="card tap" href="#/antrenman"><h3>🎯 Antrenman</h3><small>Kelime ve sayı testleri, skorlar</small></a>
-    <a class="card tap" href="#/bilim"><h3>🔬 Bilim</h3><small>Araştırmalar ne diyor?</small></a>
+    <a class="card tap" href="#/dersler"><h3>📖 Dersler</h3><small>${done}/${total} tamamlandı</small></a>
+    <a class="card tap" href="#/antrenman"><h3>🎯 Antrenman</h3><small>Kelime, sayı, isim, Major</small></a>
   </div>
+
   <div class="card" style="margin-top:14px">
-    <h3>Nasıl çalışır? (30 saniyede)</h3>
-    <ol style="padding-left:1.2em;margin:0">
-      <li>Çok iyi bildiğin bir yer seç (evin).</li>
-      <li>İçinde sırayla 10 durak belirle: kapı, koltuk, TV…</li>
-      <li>Ezberleyeceğin her şeyi bir durağa <b>canlı ve abartılı</b> bir sahne olarak koy.</li>
-      <li>Hatırlarken zihninde yürü ve duraklara bak.</li>
-      <li>Aralıklarla kendini test et.</li>
-    </ol>
+    <h3>Bu site neden işe yarıyor?</h3>
+    <ul style="padding-left:1.2em;margin:0">
+      <li><b>Hatırlamaya zorlar:</b> Okumak yerine test — en güçlü öğrenme tekniği.</li>
+      <li><b>Tam zamanında sorar:</b> FSRS algoritması, unutmak üzereyken tekrar getirir.</li>
+      <li><b>Görüntüye çevirir:</b> Hafıza sarayı ve anahtar kelime yöntemi, beynin mekân ve görüntü hafızasını kullanır.</li>
+    </ul>
+    <p style="margin:.6em 0 0"><a href="#/bilim">🔬 Araştırmalar ve kaynaklar →</a></p>
   </div>`);
 }
 
 /* ============ DERSLER ============ */
+const COURSES = [
+  {id:"bilim", title:"Nasıl öğrenilir?", sub:"Öğrenme biliminin temelleri: test, aralık, karıştırma, uyku", ids:[10,11,12,13]},
+  {id:"saray", title:"Hafıza sarayı kursu", sub:"Loci yöntemini sıfırdan ustalığa", ids:[1,2,3,4,5,6,7,8,9]},
+  {id:"teknik", title:"İleri hafıza teknikleri", sub:"Yabancı kelime, Major sistem, PAO, metin ve tarih", ids:[14,15,16,17]}
+];
+const courseOf = id => COURSES.find(c=>c.ids.includes(id));
 function lessons(){
-  view(`<h1>Dersler</h1><p class="muted">Sırayla ilerle. Her ders 4–7 dakika; sonundaki mini testi geçince tamamlanır.</p>
+  view(`<h1>Dersler</h1><p class="muted">Her ders 4–8 dakika; sonundaki mini testi geçince tamamlanır. Mini testler de bir hatırlama pratiğidir.</p>
   <a class="card tap" href="#/hizli" style="border-color:var(--gold)"><div class="kicker" style="color:var(--gold)">Uygulamalı · 5 dk</div><h3 style="margin-bottom:0">⚡ Hızlı başlangıç: ilk sarayın</h3></a>
-  <div class="lesson-list">${DATA.lessons.map(l=>`
-    <a class="card tap" href="#/ders/${l.id}"><div class="num ${S.lessons[l.id]?"done":""}">${S.lessons[l.id]?"✓":l.id}</div>
-    <div><h3 style="margin:0">${esc(l.title)}</h3><small>${l.mins} dk</small></div></a>`).join("")}
-  </div>
+  ${COURSES.map(c=>{ const ls=c.ids.map(id=>DATA.lessons.find(l=>l.id===id)).filter(Boolean); const dn=ls.filter(l=>S.lessons[l.id]).length;
+    return `<h2 style="margin:22px 0 2px">${esc(c.title)}</h2><div class="spread"><small class="muted">${esc(c.sub)}</small><small class="muted">${dn}/${ls.length}</small></div>
+    <div class="progress" style="margin:8px 0 12px"><i style="width:${dn/ls.length*100}%"></i></div>
+    <div class="lesson-list">${ls.map((l,i)=>`
+    <a class="card tap" href="#/ders/${l.id}"><div class="num ${S.lessons[l.id]?"done":""}">${S.lessons[l.id]?"✓":i+1}</div>
+    <div><h3 style="margin:0">${esc(l.title)}</h3><small>${l.mins} dk</small></div></a>`).join("")}</div>`; }).join("")}
+  <a class="card tap" href="#/bilim"><h3 style="margin:0">🔬 Bilim: araştırmalar ve kaynaklar</h3><small>Her önerinin arkasındaki çalışmalar</small></a>
   <a class="card tap" href="#/plan"><h3 style="margin:0">📅 6 haftalık antrenman planı</h3><small>Dresler ve ark. (2017) çalışmasındaki süreye göre</small></a>`);
 }
 
 function lesson(id){
   const L = DATA.lessons.find(l=>l.id===id); if(!L) return lessons();
+  const C = courseOf(id), ci = C.ids.indexOf(id), prevId = C.ids[ci-1], nextId = C.ids[ci+1];
   const answers = {};
   view(`<article class="lesson">
     <a href="#/dersler" class="muted">← Dersler</a>
-    <div class="kicker" style="margin-top:10px">Ders ${L.id} / ${DATA.lessons.length} · ${L.mins} dk</div>
+    <div class="kicker" style="margin-top:10px">${esc(C.title)} · ${ci+1}/${C.ids.length} · ${L.mins} dk</div>
     <h2>${esc(L.title)}</h2>
     ${L.body}
     <div class="divider"></div>
@@ -177,8 +196,8 @@ function lesson(id){
     </section>
     <div id="done-box"></div>
     <div class="spread" style="margin-top:16px">
-      ${id>1?`<a class="btn ghost" href="#/ders/${id-1}">← Önceki</a>`:"<span></span>"}
-      ${id<DATA.lessons.length?`<a class="btn" href="#/ders/${id+1}">Sonraki →</a>`:`<a class="btn" href="#/antrenman">Antrenmana →</a>`}
+      ${prevId?`<a class="btn ghost" href="#/ders/${prevId}">← Önceki</a>`:"<span></span>"}
+      ${nextId?`<a class="btn" href="#/ders/${nextId}">Sonraki →</a>`:`<a class="btn" href="#/dersler">Derslere dön →</a>`}
     </div>
   </article>`, {
     ans(b){
@@ -193,7 +212,7 @@ function lesson(id){
         const first = !S.lessons[id];
         S.lessons[id]=Date.now(); save(); markActive();
         $("#done-box").innerHTML = `<div class="card" style="border-color:var(--green)"><h3>✅ Ders tamamlandı</h3>
-          <p class="muted">${id<DATA.lessons.length?"Bir sonraki derse geçebilirsin.":"Tüm dersleri bitirdin! Şimdi asıl iş: düzenli antrenman."}</p></div>`;
+          <p class="muted">${nextId?"Bir sonraki derse geçebilirsin.":"Bu kursu bitirdin! Şimdi asıl iş: düzenli pratik."}</p></div>`;
         if(first) toast("Ders tamamlandı!");
       }
     }
@@ -300,18 +319,22 @@ function palaces(){
       <small>${p.loci.length} durak · ${ls.length} liste</small></a>`;}).join("")
     : `<div class="card empty"><p>Henüz sarayın yok.</p><a class="btn primary" href="#/hizli">5 dakikada ilk sarayını kur</a><p><button class="btn ghost small" data-act="add">ya da boş saray oluştur</button></p></div>`}
     <div class="divider"></div>
-    <h3>Yedekle</h3>
-    <p class="muted">Verilerin sadece bu telefonun tarayıcısında duruyor. Telefon değiştireceksen yedek al.</p>
+    <h3>Yedekle (tüm veriler)</h3>
+    <p class="muted">Saraylar, kartlar, fotoğraflar ve ilerlemen sadece bu telefonun tarayıcısında duruyor. Telefon değiştireceksen ya da tarayıcı verilerini sileceksen önce yedek al.</p>
     <div class="row"><button class="btn" data-act="exp">⬇ Yedeği indir</button><label class="btn" style="margin:0">⬆ Yedeği yükle<input type="file" id="imp" accept="application/json" hidden></label></div>
     ${reminderCard()}`,
   { ...reminderActions(),
     add(){ const name=prompt("Sarayın adı (örn. Evim, İş yolu, Kahvehane):","Evim"); if(!name) return;
       const p={id:uid(),name:name.trim().slice(0,40),loci:[]}; S.palaces.push(p); save(); location.hash="#/saray/"+p.id; },
-    exp(){ const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}); const a=document.createElement("a");
-      a.href=URL.createObjectURL(blob); a.download="hafiza-sarayi-yedek-"+todayKey()+".json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); } });
+    async exp(){ toast("Yedek hazırlanıyor…"); const images={};
+      try{ for(const k of await IMG.keys()){ const b=await IMG.get(k); if(b) images[k]=await IMG.toDataURL(b); } }catch(e){}
+      const blob=new Blob([JSON.stringify(Object.assign({}, S, {images}))],{type:"application/json"}); const a=document.createElement("a");
+      a.href=URL.createObjectURL(blob); a.download="hafiza-sarayi-yedek-"+todayKey()+".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); } });
   $("#imp").addEventListener("change", e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
-    r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!Array.isArray(d.palaces)) throw 0; if(!confirm("Mevcut verilerin yedektekilerle değiştirilsin mi?")) return;
-      S=Object.assign(blank(),d); save(); toast("Yedek yüklendi"); router(); }catch(err){ toast("Geçersiz yedek dosyası"); } }; r.readAsText(f); });
+    r.onload=async()=>{ try{ const d=JSON.parse(r.result); if(!Array.isArray(d.palaces)) throw 0; if(!confirm("Mevcut verilerin yedektekilerle değiştirilsin mi?")) return;
+      const images=d.images||{}; delete d.images; S=fix(d); save();
+      try{ await IMG.clear(); for(const [k,v] of Object.entries(images)) await IMG.put(k, await IMG.fromDataURL(v)); }catch(e){}
+      toast("Yedek yüklendi"); router(); }catch(err){ toast("Geçersiz yedek dosyası"); } }; r.readAsText(f); });
 }
 
 function palace(id){
@@ -441,6 +464,7 @@ function train(){
     <a class="card tap" href="#/antrenman/kelime"><h3>🔤 Kelime listesi</h3><small>Rastgele somut kelimeleri sırasıyla ezberle</small></a>
     <a class="card tap" href="#/antrenman/sayi"><h3>🔢 Sayı dizisi</h3><small>Şekil sistemiyle rakamları ezberle</small></a>
     <a class="card tap" href="#/antrenman/isim"><h3>🙂 İsim–yüz</h3><small>Yüzlere isim bağla, sonra karışık sırada hatırla</small></a>
+    <a class="card tap" href="#/antrenman/major"><h3>🔣 Major sistem</h3><small>Kendi 00–99 tablonu kur, sayı↔kelime çevirme pratiği</small></a>
     <a class="card tap" href="#/plan"><h3>📅 6 haftalık plan</h3><small>${S.plan.start?"Devam ediyor":"Henüz başlamadın"}</small></a>
     <h2 style="margin-top:22px">İstatistiklerin</h2>
     <div class="grid2">
@@ -468,7 +492,7 @@ function chart(ss){
 /* Kelime & sayı testi */
 function drill(type){
   const isNum=type==="sayi";
-  const D={n:isNum?20:10, mode:S.palaces.some(p=>p.loci.length>=5)?"saray":"yok", pid:(S.palaces.slice().sort((a,b)=>b.loci.length-a.loci.length)[0]||{}).id, pace:isNum?10:5, distract:true, items:[], stops:[], i:0};
+  const D={code:"sekil", n:isNum?20:10, mode:S.palaces.some(p=>p.loci.length>=5)?"saray":"yok", pid:(S.palaces.slice().sort((a,b)=>b.loci.length-a.loci.length)[0]||{}).id, pace:isNum?10:5, distract:true, items:[], stops:[], i:0};
 
   function cfg(){
     const ps=S.palaces.filter(p=>p.loci.length>=3);
@@ -485,9 +509,10 @@ function drill(type){
       <label>Her öğe için süre</label>
       <div class="chips">${(isNum?[6,10,15,0]:[3,5,8,0]).map(v=>`<button class="chip ${D.pace===v?"on":""}" data-act="pace" data-v="${v}">${v?v+" sn":"Kendi hızım"}</button>`).join("")}</div>
       <label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" id="dis" ${D.distract?"checked":""} style="width:22px;height:22px"> 30 sn dikkat dağıtıcı ara (gerçek ölçüm için önerilir)</label>
-      ${isNum?`<details><summary>Şekil sistemi tablosu</summary>${shapeGrid()}</details>`:""}
+      ${isNum?`<label>Kodlama</label><div class="chips"><button class="chip ${D.code==="sekil"?"on":""}" data-act="code" data-v="sekil">Şekil sistemi (0–9)</button><button class="chip ${D.code==="major"?"on":""}" data-act="code" data-v="major">Major (tablom: ${Object.keys(S.major).filter(k=>k.length===2&&S.major[k]).length}/100)</button></div>
+        ${D.code==="sekil"?`<details><summary>Şekil sistemi tablosu</summary>${shapeGrid()}</details>`:`<p class="muted" style="font-size:.9rem">Her iki rakam, Major tablondaki kelimeyle gösterilir. Tablon eksikse <a href="#/antrenman/major">tamamla</a>.</p>`}`:""}
       <button class="btn primary block" data-act="start" style="margin-top:16px">Başla</button>`,
-    { n(b){ D.n=+b.dataset.v; keep(); cfg(); }, mode(b){ D.mode=b.dataset.v; keep(); cfg(); }, pace(b){ D.pace=+b.dataset.v; keep(); cfg(); },
+    { code(b){ keep(); D.code=b.dataset.v; cfg(); }, n(b){ D.n=+b.dataset.v; keep(); cfg(); }, mode(b){ D.mode=b.dataset.v; keep(); cfg(); }, pace(b){ D.pace=+b.dataset.v; keep(); cfg(); },
       start(){ keep(); begin(); } });
     function keep(){ const s=$("#ps"); if(s) D.pid=s.value; const c=$("#dis"); if(c) D.distract=c.checked; }
   }
@@ -515,7 +540,7 @@ function drill(type){
         <div class="counter">${u+1} / ${units()}</div>
         ${D.mode==="saray"?`<div class="where">📍 ${esc(D.stops[u])}</div>`:""}
         <div class="big" style="letter-spacing:${isNum?".15em":"0"}">${esc(txt)}</div>
-        ${isNum&&D.mode==="saray"?`<p class="hint">${txt.split("").map(c=>DATA.shapes[+c].e+" "+DATA.shapes[+c].w).join("  +  ")}</p>`:""}
+        ${isNum&&D.mode==="saray"?(D.code==="major"?`<p class="hint">🔣 <b>${esc(S.major[txt]||"(tablonda yok: "+majorLetters(txt)+")")}</b></p>`:`<p class="hint">${txt.split("").map(c=>DATA.shapes[+c].e+" "+DATA.shapes[+c].w).join("  +  ")}</p>`):""}
         ${D.mode==="saray"?`<p class="hint">Durakla etkileşime sok: abart, hareket ettir, ses ekle.</p>`:`<p class="hint">Kendi bildiğin şekilde ezberle.</p>`}
         ${D.pace?`<div class="timer-ring" id="tm">${D.pace}</div>`:""}
       </div>
@@ -843,6 +868,70 @@ function syncReminders(){
   if(wait>0 && wait<2*DAY) remTimer=setTimeout(()=>{ if(document.hidden) notify("Tekrar zamanı 🏛️", dueLists().length+" liste seni bekliyor. Hatırlamak için dokun."); syncReminders(); }, Math.min(wait+1000, 2147483000));
 }
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ renderStreak(); syncReminders(); } });
+
+/* ============ MAJOR SİSTEM ============ */
+const MAJOR = {s:"0",z:"0",t:"1",d:"1",n:"2",m:"3",r:"4",l:"5",c:"6","ç":"6",j:"6","ş":"6",k:"7",g:"7",f:"8",v:"8",p:"9",b:"9"};
+const MAJOR_L = ["s z","t d","n","m","r","l","c ç ş j","k g","f v","p b"];
+function majorCode(w){ const t=trLower(w).replace(/[^a-zçğıöşü]/g,""); let o="", prev=""; for(const ch of t){ if(ch!==prev && MAJOR[ch]) o+=MAJOR[ch]; prev=ch; } return o; }
+const majorLetters = num => String(num).split("").map(d=>MAJOR_L[+d].split(" ")[0]).join(" + ");
+let MAJ_IDX=null;
+function majorIndex(){ if(MAJ_IDX) return MAJ_IDX; MAJ_IDX={};
+  for(const w of [...new Set([...(DATA.nouns||[]), ...DATA.words])]){ const c=majorCode(w); if(c.length>=1 && c.length<=3) (MAJ_IDX[c]=MAJ_IDX[c]||[]).push(w); }
+  return MAJ_IDX; }
+const pairs = () => Array.from({length:100},(_,i)=>String(i).padStart(2,"0"));
+function major(){
+  const idx=majorIndex(); let tab="pratik";
+  const P={kind:"n2w", target:"", streak:0, best:0, last:null};
+  function newQ(){ if(P.kind==="n2w"){ P.target=String(Math.floor(Math.random()*100)).padStart(2,"0"); }
+    else { const ws=(DATA.nouns||[]).filter(w=>{ const c=majorCode(w); return c.length>=2 && c.length<=3; }); P.target=ws[Math.floor(Math.random()*ws.length)]; } P.last=null; }
+  newQ();
+  function draw(){
+    const done=pairs().filter(k=>S.major[k] && majorCode(S.major[k])===k).length;
+    view(`<a href="#/antrenman" class="muted">← Antrenman</a><h1>Major sistem</h1>
+      <p class="muted">Her rakam bir ünsüz ses: ünlüler ve h, y, ğ serbest. Ayrıntılar: <a href="#/ders/15">Ders: Major sistem</a></p>
+      <div class="major-map">${MAJOR_L.map((l,i)=>`<div><b>${i}</b><span>${l.replace(/ /g,", ")}</span></div>`).join("")}</div>
+      <div class="chips" style="margin:14px 0"><button class="chip ${tab==="pratik"?"on":""}" data-act="tab" data-v="pratik">🎯 Çevirme pratiği</button><button class="chip ${tab==="tablo"?"on":""}" data-act="tab" data-v="tablo">📋 Tablom (${done}/100)</button></div>
+      ${tab==="pratik"?`
+        <div class="chips"><button class="chip ${P.kind==="n2w"?"on":""}" data-act="kind" data-v="n2w">Sayı → kelime</button><button class="chip ${P.kind==="w2n"?"on":""}" data-act="kind" data-v="w2n">Kelime → sayı</button></div>
+        <div class="stage" style="min-height:auto;padding:18px 0">
+          <div class="counter">Seri: ${P.streak} · En iyi: ${P.best}</div>
+          <div class="big">${esc(P.target)}</div>
+          <p class="hint">${P.kind==="n2w"?`Bu sayıya karşılık gelen bir kelime yaz (${majorLetters(P.target)}).`:"Bu kelime hangi sayı? Sadece ünsüzleri çevir."}</p>
+          <input type="text" id="mi" ${P.kind==="w2n"?'inputmode="numeric"':""} autocomplete="off" autocapitalize="off" spellcheck="false" style="max-width:320px;text-align:center" placeholder="${P.kind==="n2w"?"kelime":"sayı"}">
+          ${P.last?`<p class="typed ${P.last.ok?"ok":"no"}" style="margin-top:12px">${P.last.ok?"✓ Doğru":"✗ "+esc(P.last.msg)}</p>`:""}
+        </div>
+        <div class="row"><button class="btn ghost" data-act="skip">Atla</button><button class="btn primary" style="flex:1" data-act="check">Kontrol et</button></div>
+        ${P.kind==="n2w"&&idx[P.target]?`<details><summary>Öneriler</summary><div class="chips" style="margin-top:8px">${idx[P.target].slice(0,8).map(w=>`<span class="chip">${esc(w)}</span>`).join("")}</div></details>`:""}`
+      :`<p class="muted">Her sayı için <b>kalıcı</b> bir kelime seç: somut, canlandırması kolay, birbirine benzemeyen. Uygulama kelimenin doğru sayıya denk gelip gelmediğini kontrol eder.</p>
+        <div class="progress" style="margin:8px 0 12px"><i style="width:${done}%"></i></div>
+        <button class="btn primary block" data-act="todeck" ${done?"":"disabled"}>🗂️ Tablomu karta çevir (${done} kelime)</button>
+        <div id="mt" style="margin-top:12px">${pairs().map(k=>{ const v=S.major[k]||"", ok=v&&majorCode(v)===k; const sug=(idx[k]||[]).slice(0,4);
+          return `<div class="mrow"><b>${k}</b><input type="text" data-k="${k}" value="${esc(v)}" placeholder="${majorLetters(k)}" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <span class="mok ${v?(ok?"ok":"no"):""}">${v?(ok?"✓":"✗ "+esc(majorCode(v)||"–")):""}</span>
+            ${!ok&&sug.length?`<div class="chips msug">${sug.map(w=>`<button class="chip" data-act="sug" data-k="${k}" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>`:""}</div>`; }).join("")}</div>`}`,
+    { tab(b){ tab=b.dataset.v; draw(); }, kind(b){ P.kind=b.dataset.v; P.streak=0; newQ(); draw(); },
+      skip(){ P.streak=0; newQ(); draw(); },
+      check(){ const v=$("#mi").value.trim(); if(!v) return;
+        if(P.kind==="n2w"){ const c=majorCode(v); P.last = c===P.target ? {ok:true} : {ok:false, msg:`"${v}" = ${c||"(ünsüz yok)"}, istenen ${P.target}`}; }
+        else { const c=majorCode(P.target); const g=v.replace(/\D/g,""); P.last = g===c ? {ok:true} : {ok:false, msg:`"${P.target}" = ${c}`}; }
+        if(P.last.ok){ P.streak++; P.best=Math.max(P.best,P.streak); markActive(); const keep=P.last; newQ(); P.last=keep; } else P.streak=0;
+        draw(); },
+      sug(b){ S.major[b.dataset.k]=b.dataset.w; save(); draw(); const el=$(`[data-k="${b.dataset.k}"]`); if(el) el.scrollIntoView({block:"center"}); },
+      todeck(){ let d=S.decks.find(x=>x.preset==="major-mine");
+        if(!d){ d={id:uid(), name:"Major tablom (00–99)", fl:"", bl:"tr", reverse:true, created:Date.now(), icon:"🔣", preset:"major-mine"}; S.decks.push(d); }
+        let n=0; for(const k of pairs()){ const v=S.major[k]; if(!v || majorCode(v)!==k) continue;
+          const c=S.cards.find(x=>x.dk===d.id && x.f===k); if(c){ if(c.b!==v){ c.b=v; } } else { S.cards.push({id:uid(), dk:d.id, f:k, b:v, h:"", x:"", img:"", side:"f", r:[null,null], created:Date.now()+n}); n++; } }
+        save(); toast(n+" yeni kart"); location.hash="#/deste/"+d.id; } });
+    const mi=$("#mi"); if(mi){ mi.focus(); mi.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); ACT.check(); } }); }
+    $$("#mt input").forEach(el=>el.addEventListener("change",()=>{ const k=el.dataset.k, v=el.value.trim(); if(v) S.major[k]=v.slice(0,40); else delete S.major[k]; save();
+      const ok=v&&majorCode(v)===k, m=el.nextElementSibling; m.className="mok "+(v?(ok?"ok":"no"):""); m.textContent=v?(ok?"✓":"✗ "+(majorCode(v)||"–")):""; }));
+  }
+  draw();
+}
+
+/* ============ KARTLAR MODÜLÜ ============ */
+const H = {S:()=>S, save:()=>save(), view:(h,a)=>view(h,a), $, $$, esc, toast, uid, shuffle, todayKey, norm, lev, DAY, router:()=>router(), markActive:()=>markActive()};
+routes.unshift(...installCards(H));
 
 /* ============ BAŞLAT ============ */
 renderStreak();

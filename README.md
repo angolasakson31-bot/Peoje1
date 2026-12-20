@@ -1,23 +1,25 @@
-# 🏛️ Hafıza Sarayı
+# 🏛️ Hafıza Sarayı — unutmadan öğren
 
-Loci yöntemini (hafıza sarayı) **bilimsel temelleriyle**, adım adım ve **pratik yaparak** öğreten, mobil öncelikli bir web sitesi.
+Öğrenme araştırmalarının en güçlü bulduğu yöntemleri tek bir mobil sitede toplar: **kendini test etmek**, **aralıklı tekrar (FSRS)**, **hafıza sarayı** ve diğer hafıza teknikleri. Her şeyi öğrenmek için kullanılabilir: İngilizce kelime, sınav konuları, isimler, sayılar, görsel kataloglar.
 
 **Site:** https://angolasakson31-bot.github.io/Peoje1/
 
 ## Neler var?
 
-- **⚡ 5 dakikada ilk saray** — Evinde 5 durak seç, 5 kelimeyi yerleştir, 30 sn ara ver, sırasıyla hatırla.
-- **📖 9 ders** — Her dersin sonunda mini test: yöntem nedir, saray seçimi, güçlü görüntüler, yerleştirme, test + aralıklı tekrar, sayılar (şekil sistemi) ve soyut kavramlar, gerçek hayatta kullanım, isimler ve yüzler, konuşma / sunum / sınav.
-- **🏛️ Saray kurucu** — Saraylar ve duraklar oluştur, sırala; listeleri duraklara yerleştir, görüntü notu ekle.
-- **🚶 Yürüyüş ve test modu** — Kaydırarak durak durak yürü; test modunda önce hatırla, sonra gör (geri çağırma pratiği).
-- **🔁 Aralıklı tekrar** — Listeler 8 saat → 1 → 3 → 7 → 14 → 30 → 60 gün aralıklarla otomatik tekrar zamanına gelir.
-- **🎯 Antrenman** — Kelime ve sayı testleri; "yöntemsiz" ve "sarayla" modlarını karşılaştır, istatistik ve grafik.
-- **🙂 İsim–yüz** — Çizimle üretilen yüzlere isim bağla, sonra karışık sırada hatırla.
-- **🔔 Hatırlatma** — Takvime günlük hatırlatma ekleme (.ics, her telefonda çalışır); destekleyen tarayıcılarda bildirim ve uygulama simgesinde tekrar sayısı.
+- **☀️ Bugün** — Tek ekranda bugünün işi: tekrarı gelen kartlar, yeni kartlar, saray listeleri, plan görevi.
+- **🗂️ Kartlar** — FSRS-5 algoritmasıyla aralıklı tekrar; Tekrar/Zor/İyi/Kolay değerlendirmesi, "göster" ya da "yazarak cevapla" modu, geri al, yeni kartı önce tanıtıp sonra sorma, iki yönlü çalışma, desteleri karıştırma, İngilizce sesli okuma, ipucu (anahtar kelime) ve örnek cümle alanları.
+  - **Fotoğraflı kartlar** ve **toplu fotoğraf**: her fotoğraf bir kart olur, dosya adı cevap (ör. profil kataloğu).
+  - **Toplu ekleme** (Excel'den iki sütun yapıştır), deste dışa/içe aktarma (JSON, TXT/CSV).
+  - **Hazır desteler:** İngilizce en sık ~290 kelime (örnek cümleli), 60 düzensiz fiil, 60 ülke başkenti, ilk 30 element, şekil sistemi.
+  - İstatistik: önümüzdeki 7 günün yükü, son 14 gün, gerçek hatırlama oranı, olgun kart sayısı.
+- **📖 17 ders, 3 kurs** — *Nasıl öğrenilir?* (unutma eğrisi, test, aralık, karıştırma, üretme, uyku) · *Hafıza sarayı kursu* (9 ders) · *İleri teknikler* (anahtar kelime yöntemi, Major sistem, PAO, metin/tarih/formül). Her dersin sonunda mini test.
+- **🏛️ Saray kurucu** — Saraylar, duraklar, listeler; yürüyüş ve test modu; listeler için aralıklı tekrar.
+- **🎯 Antrenman** — Kelime, sayı (şekil sistemi veya kendi Major tablon), isim–yüz (çizimle üretilen yüzler), **Major sistem** (00–99 tablosu kurma, otomatik doğrulama ve öneriler, sayı↔kelime çevirme pratiği, tabloyu karta çevirme); yöntemsiz/sarayla karşılaştırma ve grafik.
 - **📅 6 haftalık plan** — Dresler ve ark. (2017) çalışmasındaki eğitim süresine göre günlük görevler.
-- **🔬 Bilim** — Temel araştırmaların özeti, yanlış inanışlar ve orijinal kaynak linkleri.
+- **🔔 Hatırlatma** — Takvime günlük hatırlatma (.ics), bildirim ve uygulama simgesinde sayı.
+- **🔬 Bilim** — Her önerinin arkasındaki araştırmalar, yanlış inanışlar, kaynak linkleri.
 
-Hesap yok, sunucu yok: tüm veriler telefonun tarayıcısında (`localStorage`) tutulur. Sarayım sayfasından yedek alınabilir. Çevrimdışı da çalışır (service worker) ve ana ekrana eklenebilir (Android: menü → Ana ekrana ekle · iPhone: Paylaş → Ana Ekrana Ekle).
+Hesap yok, sunucu yok: tüm veriler telefonun tarayıcısında (`localStorage`, fotoğraflar `IndexedDB`) tutulur. Sarayım sayfasından fotoğraflar dahil tam yedek alınabilir. Çevrimdışı çalışır ve ana ekrana eklenebilir (Android: menü → Ana ekrana ekle · iPhone: Paylaş → Ana Ekrana Ekle).
 
 ## Teknik
 
@@ -27,7 +29,11 @@ Saf HTML + CSS + JavaScript, derleme adımı yok.
 index.html          kabuk + alt menü
 css/style.css       mobil öncelikli tema
 js/data.js          dersler, kelime/isim bankası, şekil sistemi, bilim kartları, kaynaklar
-js/app.js           yönlendirme, ekranlar, depolama, testler, isim–yüz, hatırlatmalar
+js/decks.js         hazır desteler
+js/srs.js           FSRS-5 aralıklı tekrar zamanlayıcısı
+js/imgdb.js         kart fotoğrafları (IndexedDB), küçültme
+js/cards.js         desteler, kart düzenleme, çalışma oturumu, istatistik
+js/app.js           yönlendirme, ana sayfa, dersler, saray, antrenman, Major, isim–yüz, hatırlatmalar
 sw.js               çevrimdışı önbellek, bildirim tıklama, periyodik kontrol
 manifest.webmanifest, icon.svg, icons/ (PNG uygulama ikonları)
 ```
@@ -50,4 +56,12 @@ Birkaç dakika sonra site `https://angolasakson31-bot.github.io/Peoje1/` adresin
 - Morris, Jones & Hampson (1978), *British Journal of Psychology* — An imagery mnemonic for the learning of people's names
 - McCarty (1980), *JEP: Human Learning and Memory* — Visual imagery mnemonic for face–name associations
 - Qureshi ve ark. (2014), *Advances in Physiology Education* — The method of loci in endocrinology teaching
+- Dunlosky ve ark. (2013), *Psychological Science in the Public Interest* — Improving students' learning with effective learning techniques
+- Karpicke & Roediger (2008), *Science* — The critical importance of retrieval for learning
+- Kornell & Bjork (2008), *Psychological Science* — Learning concepts and categories: Is spacing the enemy of induction?
+- Slamecka & Graf (1978), *JEP: HLM* — The generation effect
+- Rasch & Born (2013), *Physiological Reviews* — About sleep's role in memory
+- Atkinson & Raugh (1975), *JEP: HLM* — Keyword method for Russian vocabulary
+- Murre & Dros (2015), *PLOS ONE* — Replication of Ebbinghaus' forgetting curve
+- FSRS — open-spaced-repetition (Free Spaced Repetition Scheduler)
 - Cepeda ve ark. (2008), *Psychological Science* — Spacing effects in learning
