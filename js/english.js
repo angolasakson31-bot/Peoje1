@@ -68,7 +68,7 @@ function hub(){
       <li>Kelimeyi hem İngilizce→Türkçe hem Türkçe→İngilizce çalış: üretmek, tanımaktan daha kalıcıdır.</li>
       <li>Zor kelimelerde <a href="#/ders/14">anahtar kelime yöntemi</a> kullan.</li>
       <li>Haftada birkaç kez dinle-yaz ve cümlede boşluk yap: kelimeyi seste ve bağlamda tanırsın.</li>
-      <li>Kalıp cümleleri sesli tekrarla (gölgeleme): ağız kası hafızası konuşmayı hızlandırır.</li></ul></div>`,
+      <li>Kalıp cümleleri sesli tekrarla (gölgeleme): hazır kalıplar konuşurken cümle kurma yükünü azaltır.</li></ul></div>`,
   { add(b){ const {d,n}=C().addPreset(preset(b.dataset.id)); markKnown(d); toast(n+" kart eklendi"); hub(); } });
 }
 const recIdx = level => level==="0" ? 0 : Math.min(3, LEVELS.findIndex(x=>x[0]===level)+1);

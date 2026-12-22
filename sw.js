@@ -1,6 +1,6 @@
 /* Çevrimdışı çalışma + tekrar hatırlatmaları */
-const C = "hafiza-sarayi-v7";
-const FILES = ["./", "index.html", "css/style.css", "js/data.js", "js/decks.js", "js/decks-en.js", "js/srs.js", "js/imgdb.js", "js/cards.js", "js/english.js", "js/blurt.js", "js/coach.js", "js/walkanim.js", "js/app.js", "icon.svg", "manifest.webmanifest",
+const C = "hafiza-sarayi-v8";
+const FILES = ["./", "index.html", "css/style.css", "js/data.js", "js/decks.js", "js/decks-en.js", "js/srs.js", "js/imgdb.js", "js/safe.js", "js/cards.js", "js/english.js", "js/blurt.js", "js/coach.js", "js/walkanim.js", "js/app.js", "icon.svg", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== "hs-meta").map(k => caches.delete(k))))); self.clients.claim(); });
@@ -29,7 +29,7 @@ self.addEventListener("periodicsync", e => {
     const due = (m.dues || []).filter(t => t <= now).length;
     if (self.navigator && "setAppBadge" in self.navigator) { try { due ? await self.navigator.setAppBadge(due) : await self.navigator.clearAppBadge(); } catch (err) {} }
     if (!m.notify || !due || (m.last && now - m.last < 20 * 36e5)) return;
-    await self.registration.showNotification("Tekrar zamanı 🏛️", { body: due + " liste seni bekliyor. Hatırlamak için dokun.", icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "hs-due", data: { url: "./#/" } });
+    await self.registration.showNotification("Tekrar zamanı 🏛️", { body: due + " tekrar seni bekliyor. Hatırlamak için dokun.", icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "hs-due", data: { url: "./#/" } });
     m.last = now; await cache.put("meta.json", new Response(JSON.stringify(m), { headers: { "Content-Type": "application/json" } }));
   })());
 });

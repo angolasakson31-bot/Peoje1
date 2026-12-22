@@ -7,7 +7,7 @@
 ## Neler var?
 
 - **☀️ Bugün + Öğrenme koçu** — Kartları, saray listelerini, Boş sayfa konularını, 6 haftalık plan görevini ve İngilizce pratiğini tek sıraya koyan günlük plan (ilerleme halkası, tahmini süre). Tekrar birikirse "bugün yeni kart alma" önerisi, akşam uyku öncesi hatırlatması.
-- **📈 Haftalık rapor** — Bu hafta / geçen hafta karşılaştırması (değerlendirme, süre, çalışılan gün, gerçek hatırlama), 16 haftalık ısı haritası, en çok unutulan kartlar ve veriye göre öneriler. **Kalıcı öğrenme takibi:** bir bilgi 3 ayrı günde doğru hatırlanıp kararlılığı 14 günü geçince "kalıcı" sayılır (ardışık yeniden öğrenme, Rawson & Dunlosky); deste deste ilerleme çubuğu.
+- **📈 Haftalık rapor** — Bu hafta / geçen hafta karşılaştırması (değerlendirme, süre, çalışılan gün, gerçek hatırlama), 16 haftalık ısı haritası, en çok unutulan kartlar ve veriye göre öneriler. **Kalıcı öğrenme takibi:** bir bilgi 3 ayrı günde doğru hatırlanıp kararlılığı 30 günü geçince "kalıcı" sayılır (ardışık yeniden öğrenme, Rawson & Dunlosky); deste deste ilerleme çubuğu.
 - **🗂️ Kartlar** — FSRS-5 algoritmasıyla aralıklı tekrar; Tekrar/Zor/İyi/Kolay değerlendirmesi, "göster" ya da "yazarak cevapla" modu, geri al, yeni kartı önce tanıtıp sonra sorma, iki yönlü çalışma, desteleri karıştırma, İngilizce sesli okuma, ipucu (anahtar kelime) ve örnek cümle alanları.
   - **Fotoğraflı kartlar** ve **toplu fotoğraf**: her fotoğraf bir kart olur, dosya adı cevap (ör. profil kataloğu).
   - **Toplu ekleme** (Excel'den iki sütun yapıştır), deste dışa/içe aktarma (JSON, TXT/CSV).
@@ -38,6 +38,7 @@ js/decks-en.js      İngilizce A2/B1/B2 ve kalıp cümle desteleri
 js/srs.js           FSRS-5 aralıklı tekrar zamanlayıcısı
 js/imgdb.js         kart fotoğrafları (IndexedDB), küçültme
 js/cards.js         desteler, kart türleri (temel/boşluk/fotoğrafta gizleme), çalışma oturumu, istatistik
+js/safe.js          günlük otomatik kopya (son 7), kalıcı depolama isteği
 js/walkanim.js      animasyonlu saray yürüyüşü (SVG sahne)
 js/blurt.js         boş sayfa (serbest hatırlama) ve karşılaştırma
 js/coach.js         öğrenme koçu: günlük plan, kalıcı öğrenme ölçütü, haftalık rapor

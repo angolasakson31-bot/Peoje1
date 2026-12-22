@@ -9,8 +9,9 @@ const blank = () => ({palaces:[], lists:[], sessions:[], lessons:{}, plan:{start
   decks:[], cards:[], revlog:[], newDay:{}, cfg:defCfg(), major:{}});
 let S = load();
 function load(){
-  try{ const s = JSON.parse(localStorage.getItem(KEY)); return fix(s); }
-  catch(e){ return blank(); }
+  const raw = localStorage.getItem(KEY);
+  try{ return fix(JSON.parse(raw)); }
+  catch(e){ try{ localStorage.setItem(KEY+"_bozuk", raw); }catch(_){} load.broken=true; return blank(); }   // bozuk kaydı silme, kenara koy
 }
 function fix(s){ const o=Object.assign(blank(), s||{}); o.cfg=Object.assign(defCfg(), o.cfg||{}); o.rem=Object.assign({notify:false,time:"20:00",last:0}, o.rem||{}); return o; }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("Kaydedilemedi (depolama dolu olabilir)"); } clearTimeout(save._r); save._r=setTimeout(syncReminders,300); }
@@ -107,6 +108,9 @@ window.addEventListener("hashchange", router);
 
 /* ============ ORTAK HESAPLAR ============ */
 const INTERVALS = [8*36e5, 1*DAY, 3*DAY, 7*DAY, 14*DAY, 30*DAY, 60*DAY];
+/* başka sekmede/uygulamada yapılan değişikliği al; yoksa eski kopya yenisinin üstüne yazar */
+window.addEventListener("storage", e=>{ if(e.key!==KEY || !e.newValue) return; try{ S=fix(JSON.parse(e.newValue)); }catch(_){ return; }
+  renderStreak(); if(/^(#\/?|#\/(saray(\/.*)?|kartlar|deste\/[\w-]+|rapor|antrenman|dersler))?$/.test(location.hash)) router(); });
 const dueLists = () => S.lists.filter(l => l.due <= Date.now());
 const lessonsDone = () => DATA.lessons.filter(l=>S.lessons[l.id]).length;
 const getPalace = id => S.palaces.find(p=>p.id===id);
@@ -128,21 +132,21 @@ function home(){
     <a class="btn primary block" href="#/hizli">🏛️ 5 dakikada ilk hafıza sarayını kur</a>
     <a class="btn block" style="margin-top:10px" href="#/ingilizce/test">🇬🇧 İngilizce: seviyeni ölç, kelime öğren</a>
     <a class="btn ghost block" style="margin-top:10px" href="#/ders/10">📖 Önce nasıl öğrendiğimizi anlat (6 dk)</a>
-  </section>`:H.coach.planHTML({planTask: pd?{icon:"📅", title:"6 haftalık plan · "+pd.day+". gün", sub:pd.task, mins:pd.doneToday?0:10, href:"#/plan", done:!!pd.doneToday}:null})
+  </section>`:H.coach.planHTML()
     || `<section class="card hero"><div class="kicker">${greet}</div><h1>Bugünlük tamam 🎉</h1>
       <div class="row"><a class="btn" style="flex:1" href="#/kartlar">+ Kart ekle</a><a class="btn" style="flex:1" href="#/antrenman">🎯 Antrenman</a></div></section>`}
 
   ${nextLesson && !fresh?`<a class="card tap" href="#/ders/${nextLesson.id}"><div class="kicker">Sıradaki ders · ${nextLesson.mins} dk</div><h3 style="margin:0">${esc(nextLesson.title)}</h3></a>`:""}
 
-  <div class="grid2">
+  ${fresh?`<div class="grid2">
     <a class="card tap" href="#/kartlar"><h3>🗂️ Kartlar</h3><small>${ct.total} kart · ${ct.decks} deste</small></a>
     <a class="card tap" href="#/saray"><h3>🏛️ Sarayım</h3><small>${S.palaces.length} saray · ${S.lists.length} liste</small></a>
     <a class="card tap" href="#/dersler"><h3>📖 Dersler</h3><small>${done}/${total} tamamlandı</small></a>
     <a class="card tap" href="#/antrenman"><h3>🎯 Antrenman</h3><small>Kelime, sayı, isim, Major</small></a>
-  </div>
+  </div>`:""}
   <a class="card tap" href="#/ingilizce" style="margin-top:12px"><h3>🇬🇧 İngilizce</h3><small>Seviye testi · A1–B2 desteler · dinle-yaz · cümlede boşluk · eşleştir</small></a>
 
-  <div class="card" style="margin-top:14px">
+  ${fresh?`<div class="card" style="margin-top:14px">
     <h3>Bu site neden işe yarıyor?</h3>
     <ul style="padding-left:1.2em;margin:0">
       <li><b>Hatırlamaya zorlar:</b> Okumak yerine test — en güçlü öğrenme tekniği.</li>
@@ -150,7 +154,7 @@ function home(){
       <li><b>Görüntüye çevirir:</b> Hafıza sarayı ve anahtar kelime yöntemi, beynin mekân ve görüntü hafızasını kullanır.</li>
     </ul>
     <p style="margin:.6em 0 0"><a href="#/bilim">🔬 Araştırmalar ve kaynaklar →</a></p>
-  </div>`, H.coach.planActs());
+  </div>`:""}`, H.coach.planActs());
 }
 
 /* ============ DERSLER ============ */
@@ -316,19 +320,28 @@ function palaces(){
     <h3>Yedekle (tüm veriler)</h3>
     <p class="muted">Saraylar, kartlar, fotoğraflar ve ilerlemen sadece bu telefonun tarayıcısında duruyor. Telefon değiştireceksen ya da tarayıcı verilerini sileceksen önce yedek al.</p>
     <div class="row"><button class="btn" data-act="exp">⬇ Yedeği indir</button><label class="btn" style="margin:0">⬆ Yedeği yükle<input type="file" id="imp" accept="application/json" hidden></label></div>
+    <p class="muted" style="font-size:.88rem">Son indirilen yedek: <b>${S.lastBackup?new Date(S.lastBackup).toLocaleDateString("tr-TR"):"hiç"}</b></p><div id="snaps"></div>
     ${reminderCard()}`,
   { ...reminderActions(),
     add(){ const name=prompt("Sarayın adı (örn. Evim, İş yolu, Kahvehane):","Evim"); if(!name) return;
       const p={id:uid(),name:name.trim().slice(0,40),loci:[]}; S.palaces.push(p); save(); location.hash="#/saray/"+p.id; },
-    async exp(){ toast("Yedek hazırlanıyor…"); const images={};
-      try{ for(const k of await IMG.keys()){ const b=await IMG.get(k); if(b) images[k]=await IMG.toDataURL(b); } }catch(e){}
-      const blob=new Blob([JSON.stringify(Object.assign({}, S, {images}))],{type:"application/json"}); const a=document.createElement("a");
-      a.href=URL.createObjectURL(blob); a.download="hafiza-sarayi-yedek-"+todayKey()+".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); } });
+    exp(){ exportBackup().then(palaces); },
+    async snap(b){ const k=b.dataset.k; if(!confirm(k+" sabahındaki hâline dönülsün mü? O günden sonraki ilerleme silinir.")) return;
+      try{ const d=JSON.parse(await SAFE.get(k)); await SAFE.put(todayKey()+" (geri dönüş öncesi)", JSON.stringify(S)); S=fix(d); save(); toast("Geri yüklendi"); router(); }catch(e){ toast("Kopya okunamadı"); } } });
+  SAFE.keys().then(ks=>{ const el=$("#snaps"); if(el && ks.length) el.innerHTML=`<details><summary>Otomatik günlük kopyalar (${ks.length})</summary><p class="muted" style="font-size:.88rem">Yanlışlıkla bir şey silersen buradan dön. Kopyalar bu telefonda durur, fotoğrafları içermez; asıl güvence indirdiğin yedektir.</p><div class="chips">${ks.map(k=>`<button class="chip" data-act="snap" data-k="${esc(k)}">↩ ${esc(k)}</button>`).join("")}</div></details>`; }).catch(()=>{});
   $("#imp").addEventListener("change", e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
     r.onload=async()=>{ try{ const d=JSON.parse(r.result); if(!Array.isArray(d.palaces)) throw 0; if(!confirm("Mevcut verilerin yedektekilerle değiştirilsin mi?")) return;
-      const images=d.images||{}; delete d.images; S=fix(d); save();
+      const images=d.images||{}; delete d.images; await SAFE.put(todayKey()+" (yükleme öncesi)", JSON.stringify(S)).catch(()=>{}); S=fix(d); H.coach.migrate(); save();
       try{ await IMG.clear(); for(const [k,v] of Object.entries(images)) await IMG.put(k, await IMG.fromDataURL(v)); }catch(e){}
       toast("Yedek yüklendi"); router(); }catch(err){ toast("Geçersiz yedek dosyası"); } }; r.readAsText(f); });
+}
+
+async function exportBackup(){
+  toast("Yedek hazırlanıyor…"); const images={};
+  try{ for(const k of await IMG.keys()){ const b=await IMG.get(k); if(b) images[k]=await IMG.toDataURL(b); } }catch(e){}
+  S.lastBackup=Date.now(); save();
+  const blob=new Blob([JSON.stringify(Object.assign({}, S, {images}))],{type:"application/json"}), a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="hafiza-sarayi-yedek-"+todayKey()+".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 
 function palace(id){
@@ -473,18 +486,21 @@ function walk(kind,id,test){
       return;
     }
     const k=marks.filter(Boolean).length, pct=k/stops.length;
+    let early=false;
     if(list){
+      list = S.lists.find(l=>l.id===id) || list;
+      early = Date.now() < list.due;      // vaktinden önce test: iyi pratik ama aralığı uzatmaz
       list.reviews.push({date:Date.now(),score:k,n:stops.length});
-      if(pct>=0.8) list.stage=Math.min(list.stage+1, INTERVALS.length-1);
+      if(pct>=0.8 && !early) list.stage=Math.min(list.stage+1, INTERVALS.length-1);
       else if(pct<0.5) list.stage=Math.max(0,list.stage-1);
       list.due=Date.now()+INTERVALS[list.stage]; save();
     }
     const miss=stops.filter((_,j)=>!marks[j]);
     view(`<div class="stage" style="min-height:auto"><div class="score">${k}/${stops.length}</div>
-      <p>${pct>=0.8?"Harika — bir sonraki tekrar aralığı uzadı.":pct>=0.5?"İyi. Zayıf görüntüleri güçlendir; aralık aynı kaldı.":"Bu liste biraz daha sık tekrar istiyor."}</p>
+      <p>${pct>=0.8?(early?"Harika. Vaktinden önce tekrar ettiğin için aralık aynı kaldı.":"Harika — bir sonraki tekrar aralığı uzadı."):pct>=0.5?"İyi. Zayıf görüntüleri güçlendir; aralık aynı kaldı.":"Bu liste biraz daha sık tekrar istiyor."}</p>
       <p class="muted">Sonraki tekrar: <b>${fmtDue(list.due)}</b></p></div>
       ${miss.length?`<div class="card"><h3>Güçlendir</h3><p class="muted">Bu duraklardaki görüntüleri daha abartılı, hareketli ve duyusal yap:</p>${miss.map(s=>`<div class="res-item no"><span>${esc(s.locus)}</span><b>${esc(s.text)}</b></div>`).join("")}</div>`:""}
-      <a class="btn primary block" href="${back}">Saraya dön</a>`);
+      ${H.coach.nextHTML()}<a class="btn block" style="margin-top:10px" href="${back}">Saraya dön</a>`);
   }
   anim ? animated() : draw();
 }
@@ -895,14 +911,16 @@ async function registerPeriodic(){
 }
 /* Tekrar durumunu dışarıya yansıt: uygulama simgesi sayısı, SW için özet, sayfa açıkken zamanlayıcı */
 let remTimer=null;
+function allDues(){ const t=[...S.lists.map(l=>l.due)]; for(const c of S.cards) for(const r of c.r||[]) if(r) t.push(r.due);
+  if(H.coach) for(const b of H.coach.blurtTopics()) t.push(b.due); return t; }
 function syncReminders(){
-  const due=dueLists().length;
+  const dues=allDues(), due=dues.filter(t=>t<=Date.now()).length;
   try{ if("setAppBadge" in navigator){ due ? navigator.setAppBadge(due).catch(()=>{}) : navigator.clearAppBadge().catch(()=>{}); } }catch(e){}
-  try{ if("caches" in window) caches.open("hs-meta").then(c=>c.put("meta.json", new Response(JSON.stringify({dues:S.lists.map(l=>l.due), notify:!!S.rem.notify}),{headers:{"Content-Type":"application/json"}}))).catch(()=>{}); }catch(e){}
+  try{ if("caches" in window) caches.open("hs-meta").then(c=>c.put("meta.json", new Response(JSON.stringify({dues, notify:!!S.rem.notify}),{headers:{"Content-Type":"application/json"}}))).catch(()=>{}); }catch(e){}
   clearTimeout(remTimer);
-  if(!S.rem.notify || !S.lists.length) return;
-  const next=Math.min(...S.lists.map(l=>l.due)), wait=next-Date.now();
-  if(wait>0 && wait<2*DAY) remTimer=setTimeout(()=>{ if(document.hidden) notify("Tekrar zamanı 🏛️", dueLists().length+" liste seni bekliyor. Hatırlamak için dokun."); syncReminders(); }, Math.min(wait+1000, 2147483000));
+  if(!S.rem.notify) return;
+  const next=dues.reduce((m,t)=>t>Date.now()&&t<m?t:m, Infinity), wait=next-Date.now();
+  if(wait>0 && wait<2*DAY) remTimer=setTimeout(()=>{ if(document.hidden) notify("Tekrar zamanı 🏛️", allDues().filter(t=>t<=Date.now()).length+" tekrar seni bekliyor. Hatırlamak için dokun."); syncReminders(); }, Math.min(wait+1000, 2147483000));
 }
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ renderStreak(); syncReminders(); } });
 
@@ -967,12 +985,19 @@ function major(){
 }
 
 /* ============ KARTLAR MODÜLÜ ============ */
-const H = {S:()=>S, save:()=>save(), view:(h,a)=>view(h,a), $, $$, esc, toast, uid, shuffle, todayKey, norm, lev, DAY, router:()=>router(), markActive:()=>markActive()};
+const H = {S:()=>S, save:()=>save(), view:(h,a)=>view(h,a), $, $$, esc, toast, uid, shuffle, todayKey, norm, lev, DAY, router:()=>router(), markActive:()=>markActive(), exportBackup:()=>exportBackup(),
+  planTask:()=>{ const pd=planDayInfo(); return pd?{icon:"📅", title:"6 haftalık plan · "+pd.day+". gün", sub:pd.task, mins:pd.doneToday?0:10, href:"#/plan", done:!!pd.doneToday}:null; }};
 routes.unshift(...installCards(H), ...installEnglish(H), ...installBlurt(H), ...installCoach(H));
 
 /* ============ BAŞLAT ============ */
 renderStreak();
 router();
+(async()=>{
+  try{
+    if(load.broken){ const k=(await SAFE.keys())[0]; if(k){ S=fix(JSON.parse(await SAFE.get(k))); save(); renderStreak(); router(); alert("Kayıt dosyası bozulmuştu. "+k+" tarihli otomatik kopyan geri yüklendi."); } else alert("Kayıt dosyası okunamadı. Varsa Saray sayfasından yedeğini yükle."); }
+    if(S.cards.length || S.palaces.length || S.revlog.length){ SAFE.persist(); await SAFE.daily(todayKey(), JSON.stringify(S)); }
+  }catch(e){}
+})();
 if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){
   navigator.serviceWorker.register("sw.js").then(()=>{ if(S.rem.notify) registerPeriodic(); }).catch(()=>{});
 }

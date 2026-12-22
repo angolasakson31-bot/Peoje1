@@ -126,11 +126,14 @@ function compare(src, text){
   const us=units(src); if(!us.length){ toast("Kaynak bulunamadı"); location.hash="#/bos-sayfa"; return; }
   let g=grade(us, text);
   const prev=blurts().filter(b=>srcKey(b.src)===srcKey(src)).sort((a,b)=>b.at-a.at)[0];
-  const count=(prev?prev.count:0)+1;
+  const count=(prev?prev.count:0)+1, early=!!prev && Date.now()<prev.due;
+  const prevStep = prev ? (prev.step!=null?prev.step:Math.min(prev.count,GAPS.length)-1) : -1;
   const rec={id:uid(), at:Date.now(), src:Object.assign({}, src), count, cov:0, due:0, words:text.split(/\s+/).length};
   blurts().push(rec); if(blurts().length>60) blurts().splice(0, blurts().length-60);
   const cov = () => g.reduce((a,u)=>a+(u.st===2?1:u.st===1?.5:0),0)/g.length;
-  const commit = () => { const c=cov(); rec.cov=c; const step=c>=.8?Math.min(count,GAPS.length)-1:c>=.5?Math.min(count,2)-1:0; rec.due=rec.at+GAPS[Math.max(0,step)]*DAY; save(); H.markActive(); };
+  const commit = () => { const c=cov(); rec.cov=c; const hold=Math.max(0,prevStep);
+    rec.step = c>=.8 ? (early?hold:Math.min(prevStep+1,GAPS.length-1)) : c>=.5 ? hold : 0;   // vaktinden önce yazmak aralığı uzatmaz
+    rec.due=rec.at+GAPS[rec.step]*DAY; save(); H.markActive(); };
   commit();
   const icon = st => st===2?"✓":st===1?"◐":"✗";
   function draw(){
@@ -147,7 +150,7 @@ function compare(src, text){
         : src.type==="deck"?`<p class="muted" style="font-size:.9rem;margin:.3em 0 8px">Kaçırdığın kartlar bugünkü tekrara alınır.</p><button class="btn primary block" data-act="due">⏰ ${miss.length} kartı bugün tekrar et</button>`
         :`<p class="muted" style="font-size:.9rem;margin:.3em 0 8px">Bu duraklardaki görüntüleri daha abartılı yap, sonra listeyi test et.</p><a class="btn primary block" href="#/yuru/l/${src.id}/test">🏛️ Listeyi test et</a>`}</div>`:""}
       <details style="margin-top:12px"><summary>Yazdığın metin</summary><p style="white-space:pre-wrap">${esc(text)}</p></details>
-      <a class="btn block" style="margin-top:10px" href="#/bos-sayfa">Bitti</a>`,
+      ${H.coach.nextHTML()}<a class="btn block" style="margin-top:10px" href="#/bos-sayfa">Bitti</a>`,
     { tg(b){ const u=g[+b.dataset.i]; u.st=(u.st+2)%3; commit(); draw(); },
       cards(){ const d=noteDeck(); let n=0; for(const u of g.filter(u=>u.st<2)){ const k=key(u); if(!k) continue;
           C().addCard(d.id,{t:"cloze", f:u.label.replace(new RegExp(reEsc(k)), m=>"{{"+m+"}}"), b:"Boş sayfa: "+src.title}); n++; }

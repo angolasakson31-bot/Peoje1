@@ -481,14 +481,14 @@ function study(deckId, extra){
   }
   function say(b){ speak(b.dataset.t, b.dataset.l); }
   function undo(){ const h=hist.pop(); if(!h) return; items=h.items; pos=h.pos;
-    if(!h.intro){ const c=cardById(h.cid); if(c){ c.r[h.dir]=h.prev; } if(h.newInc) S().newDay[todayKey()]=Math.max(0,newDoneToday()-1); S().revlog.length=h.logLen; sess.n--; if(h.ok) sess.ok--; save(); }
+    if(!h.intro){ const c=cardById(h.cid); if(c){ c.r[h.dir]=h.prev; } if(h.newInc) S().newDay[todayKey()]=Math.max(0,newDoneToday()-1); if(h.logged) S().revlog.pop(); sess.n--; if(h.ok) sess.ok--; save(); }
     shown=false; typed=null; hinted=false; draw(); }
   function rate(g){
     const it=items[pos]; const c=cardById(it.cid); if(!c) return;
     const prev=c.r[it.dir]; const t=now();
-    hist.push({pos, items:items.slice(), cid:c.id, dir:it.dir, prev: prev?Object.assign({},prev):null, newInc:!prev && !it.cram, logLen:S().revlog.length, ok:g>1});
+    hist.push({pos, items:items.slice(), cid:c.id, dir:it.dir, prev: prev?Object.assign({},prev):null, newInc:!prev && !it.cram, logged:!it.cram, ok:g>1});
     if(!it.cram){
-      const {st,kind}=FSRS.next(prev,g,t,cfg().ret); c.r[it.dir]=st;
+      const {st,kind}=FSRS.next(prev,g,t,cfg().ret); H.coach.credit(st,g,t); c.r[it.dir]=st;
       if(!prev) S().newDay[todayKey()]=newDoneToday()+1;
       S().revlog.push({t, c:c.id, d:it.dir, g, k:kind});
       if(S().revlog.length>8000) S().revlog.splice(0,S().revlog.length-8000);
@@ -507,7 +507,7 @@ function study(deckId, extra){
       <p>${sess.n} değerlendirme · ${mins} dk · ilk seferde doğru oranı ~%${sess.n?Math.round(sess.ok/sess.n*100):0}</p>
       <p class="muted">Yarın: ~${tomorrow} tekrar. ${st.due?`Hâlâ ${st.due} tekrar bekliyor.`:""}</p></div>
       <div class="card"><b>Şimdi ne yapmalı?</b><p class="muted" style="margin:.4em 0 0">Kısa bir mola ver (telefonsuz birkaç dakika). Akşam uyumadan önce kısa bir tekrar, bugün öğrendiklerinin pekişmesine yardım eder.</p></div>
-      ${st.due?`<a class="btn primary block" href="${deckId?"#/calis/"+deckId:"#/calis"}">Devam et (${st.due})</a>`:""}
+      ${st.due?`<a class="btn primary block" href="${deckId?"#/calis/"+deckId:"#/calis"}">Devam et (${st.due})</a>`:H.coach.nextHTML()}
       <a class="btn block" style="margin-top:10px" href="${deckId?"#/deste/"+deckId:"#/kartlar"}">Kartlara dön</a>`);
   }
   draw();
