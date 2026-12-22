@@ -101,7 +101,7 @@ function router(){
   home(); setTab("#/");
 }
 function setTab(h){
-  const tab = /ders|hizli|bilim/.test(h)?"dersler": /saray|liste|yuru/.test(h)?"saray": /antrenman|plan|bos-sayfa/.test(h)?"antrenman": /kart|deste|calis|ingilizce/.test(h)?"kartlar": h==="#/"||h===""||h==="#"||/rapor/.test(h)?"bugun":"";
+  const tab = /ders|hizli|bilim/.test(h)?"dersler": /saray|liste|yuru|ogren/.test(h)?"saray": /antrenman|plan|bos-sayfa/.test(h)?"antrenman": /kart|deste|calis|ingilizce/.test(h)?"kartlar": h==="#/"||h===""||h==="#"||/rapor/.test(h)?"bugun":"";
   $$(".bottomnav a").forEach(a=>a.classList.toggle("active", a.dataset.tab===tab));
 }
 window.addEventListener("hashchange", router);
@@ -314,8 +314,9 @@ function palaces(){
   view(`<div class="spread"><h1>Sarayım</h1><button class="btn small primary" data-act="add">+ Yeni saray</button></div>
     ${S.palaces.length?S.palaces.map(p=>{ const ls=S.lists.filter(l=>l.palaceId===p.id); const d=ls.filter(l=>l.due<=Date.now()).length;
       return `<a class="card tap" href="#/saray/${p.id}"><div class="spread"><h3 style="margin:0">🏛️ ${esc(p.name)}</h3>${d?`<span class="tag" style="color:var(--gold)">${d} tekrar</span>`:""}</div>
-      <small>${p.loci.length} durak · ${ls.length} liste</small></a>`;}).join("")
-    : `<div class="card empty"><p>Henüz sarayın yok.</p><a class="btn primary" href="#/hizli">5 dakikada ilk sarayını kur</a><p><button class="btn ghost small" data-act="add">ya da boş saray oluştur</button></p></div>`}
+      <small>${p.loci.length} durak · ${ls.length} liste${p.tpl&&!p.learned?" · henüz öğrenilmedi":""}</small></a>`;}).join("")
+    : `<div class="card empty"><p>Henüz sarayın yok.</p><a class="btn" href="#/hizli">5 dakikada ilk sarayını kur</a><p><button class="btn ghost small" data-act="add">ya da boş saray oluştur</button></p></div>`}
+    <a class="card tap" href="#/saray/hazir" style="border-color:var(--gold)"><h3>🏰 Hazır saraylar</h3><small>Kraliyet Sarayı, Korsan Adası, Uzay Üssü, İstanbul Turu, Bedenim · çizimli, öğrenme oyunlu</small></a>
     <div class="divider"></div>
     <h3>Yedekle (tüm veriler)</h3>
     <p class="muted">Saraylar, kartlar, fotoğraflar ve ilerlemen sadece bu telefonun tarayıcısında duruyor. Telefon değiştireceksen ya da tarayıcı verilerini sileceksen önce yedek al.</p>
@@ -351,6 +352,7 @@ function palace(id){
   view(`<a href="#/saray" class="muted">← Saraylar</a>
     <div class="spread" style="margin-top:8px"><h1 style="margin:0;overflow-wrap:anywhere">${esc(p.name)}</h1><button class="btn small ghost" data-act="rename">✏️</button></div>
     <p class="muted">${p.loci.length} durak${p.loci.length<10?" · İlk hedef: 10 durak":""}</p>
+    ${H.roomsHTML(p)}
     <div class="row" style="margin-bottom:10px">
       <a class="btn ${p.loci.length?"":"disabled"}" href="#/yuru/p/${p.id}" style="flex:1">🚶 Sarayı yürü</a>
       <a class="btn primary ${p.loci.length<3?"disabled":""}" href="#/liste/yeni/${p.id}" style="flex:1">+ Liste ezberle</a>
@@ -446,7 +448,7 @@ function walk(kind,id,test){
       <div class="progress" style="margin:10px 0"><i id="wprog" style="width:0%"></i></div>
       <div class="scene" id="scene"></div>
       <div id="wpanel" class="wpanel"></div>`, {});
-    const sc = WalkAnim.create($("#scene"), stops);
+    const sc = ROOMS.scene($("#scene"), stops, getPalace(kind==="p"?id:list.palaceId), kind==="p"?getPalace(id).loci.map(l=>l.id):stops.map(s=>s.locusId));
     const panel = () => {
       const s=stops[i], last=i===stops.length-1; $("#wprog").style.width=((i+(arrived?1:0))/stops.length*100)+"%";
       let h = `<div class="counter muted">${i+1} / ${stops.length}${test?" · Test modu":""}</div><div class="where">📍 ${esc(s.locus)}</div>`;
@@ -987,7 +989,7 @@ function major(){
 /* ============ KARTLAR MODÜLÜ ============ */
 const H = {S:()=>S, save:()=>save(), view:(h,a)=>view(h,a), $, $$, esc, toast, uid, shuffle, todayKey, norm, lev, DAY, router:()=>router(), markActive:()=>markActive(), exportBackup:()=>exportBackup(),
   planTask:()=>{ const pd=planDayInfo(); return pd?{icon:"📅", title:"6 haftalık plan · "+pd.day+". gün", sub:pd.task, mins:pd.doneToday?0:10, href:"#/plan", done:!!pd.doneToday}:null; }};
-routes.unshift(...installCards(H), ...installEnglish(H), ...installBlurt(H), ...installCoach(H));
+routes.unshift(...installCards(H), ...installEnglish(H), ...installBlurt(H), ...installCoach(H), ...installRooms(H));
 
 /* ============ BAŞLAT ============ */
 renderStreak();

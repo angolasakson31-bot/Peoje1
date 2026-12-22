@@ -431,3 +431,44 @@ details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-1px)}
 
 @media (min-width:640px){ main{padding:22px 20px 40px} .card{padding:20px} }
 @media (prefers-reduced-motion:reduce){ main.enter,.flash .side.a,.flash .typed,.flash .hintline,.flash .ex{animation:none} .card.tap:hover{transform:none} }
+
+/* hazır saraylar */
+svg.rm{display:block;width:100%;height:auto;border-radius:14px}
+.scene svg.rm{border-radius:0}
+.rm-in{animation:pageIn .35s var(--ease) both}
+.rm-head{display:flex;justify-content:space-between;padding:8px 14px;font-weight:700;color:var(--gold2)}
+.rm-l{font-size:11.5px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#15122e;stroke-width:3.5px}
+.rm-hole{fill:rgba(20,18,43,.75);stroke:#fff;stroke-width:2;stroke-dasharray:4 4}.rm-q{font-size:18px;font-weight:800;fill:#fff}
+.rm-o{transform-box:fill-box;transform-origin:50% 90%;transition:transform .35s var(--ease)}
+.rm-s.cur .rm-o{transform:scale(1.08);filter:drop-shadow(0 0 7px #ffd986)}
+.rm-s.cur .rm-hole{stroke:var(--gold);fill:#4a3f96}
+.rm-sh{fill:#000;opacity:.4}.rm-s.ok .rm-sh{fill:#6ee7a0;opacity:.95}.rm-s.no .rm-sh{fill:#ff5a5a;opacity:.95}
+#rm-w{transition:transform .8s var(--ease)}
+#rm-w.moving text{animation:waBob .2s ease-in-out infinite alternate}
+.rm-strip{display:flex;gap:10px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px;scroll-snap-type:x mandatory}
+.rm-strip figure{flex:0 0 62%;max-width:260px;margin:0;scroll-snap-align:center}
+.rm-strip figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:4px}
+.rm-tray{justify-content:center}.rm-tray .chip:disabled{opacity:.25}.rm-tray .btn{width:100%}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.rm-cam{transition:transform .75s var(--ease)}
+.rm-cap{min-height:5.2em;text-align:center;font-size:1.08rem;margin:12px 0}.rm-cap b{display:block;font-size:1.3rem;color:var(--gold2)}.rm-cap small{display:block;color:var(--muted)}
+.scene:has(.rm-deed){position:relative}.rm-deed{position:absolute;left:0;right:0;bottom:0;margin:0;padding:22px 14px 9px;text-align:center;font-size:.92rem;line-height:1.35;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(12,9,32,.88) 45%)}
+/* olaylar yalnızca büyük sahnede oynar */
+.scene svg.rm [class*="a-"]{transform-box:fill-box;transform-origin:50% 100%}
+.scene .a-gallop{animation:rmGallop .7s ease-in-out infinite alternate}@keyframes rmGallop{from{transform:translate(-4%,0) rotate(5deg)}to{transform:translate(4%,-7%) rotate(-7deg)}}
+.scene .a-sway{animation:rmSway 1.5s ease-in-out infinite alternate}@keyframes rmSway{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.scene .a-bounce{animation:rmBounce .5s cubic-bezier(.3,0,.6,1) infinite alternate}@keyframes rmBounce{from{transform:scale(1.06,.92)}to{transform:translateY(-16%)}}
+.scene .a-float{animation:rmFloat 1.9s ease-in-out infinite alternate}@keyframes rmFloat{from{transform:translateY(5%) rotate(-3deg)}to{transform:translateY(-12%) rotate(4deg)}}
+.scene .a-pulse{animation:rmPulse .8s ease-in-out infinite alternate}@keyframes rmPulse{from{transform:scale(.93)}to{transform:scale(1.13)}}
+.scene .a-shake{animation:rmShake .28s linear infinite}@keyframes rmShake{0%,100%{transform:rotate(-3deg)}50%{transform:translate(2%,-2%) rotate(3deg)}}
+.scene .a-flick{animation:rmFlick .45s ease-in-out infinite alternate}@keyframes rmFlick{from{transform:scale(1,.9)}to{transform:scale(.94,1.12) skewX(-4deg)}}
+.scene .a-flap{animation:rmFlap .35s ease-in-out infinite alternate}@keyframes rmFlap{from{transform:scaleY(1)}to{transform:scaleY(.72) translateY(-8%)}}
+.scene .a-drip{animation:rmDrip 1.2s ease-in infinite}@keyframes rmDrip{from{transform:translateY(-20%);opacity:1}80%{opacity:1}to{transform:translateY(90%);opacity:0}}
+.scene svg.rm .a-spin{transform-origin:50% 50%;animation:rmSpin 5s linear infinite}@keyframes rmSpin{to{transform:rotate(360deg)}}
+.scene .rm-dust circle{animation:rmUp 6s linear infinite}.scene .rm-dust.down circle{animation-name:rmDown}.scene .rm-dust.float circle{animation:rmBlink 3s ease-in-out infinite alternate}
+@keyframes rmUp{from{transform:translateY(40px);opacity:0}40%{opacity:1}to{transform:translateY(-70px);opacity:0}}
+@keyframes rmDown{from{transform:translate(0,-40px);opacity:0}30%{opacity:1}to{transform:translate(24px,70px);opacity:0}}
+@keyframes rmBlink{from{transform:translate(0,0);opacity:.15}to{transform:translate(8px,-14px);opacity:1}}
+.scene .rm-led{animation:rmLed 1.4s steps(2) infinite}@keyframes rmLed{50%{opacity:.25}}
+.rm-bolt{opacity:.5}.scene .rm-bolt{animation:rmBolt 4s linear infinite}@keyframes rmBolt{0%,86%,92%{opacity:0}88%,95%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.rm-in,.shake,#rm-w.moving text,.scene svg.rm *{animation:none!important}.rm-cam{transition:none}}

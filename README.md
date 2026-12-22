@@ -17,6 +17,7 @@
 - **🇬🇧 İngilizce merkezi** — 3 dakikalık seviye testi (A1–B2, bildiğin kelimeler otomatik atlanır), seviye ilerlemesi, **dinle-yaz** (kelime ve cümle dikte, yavaş okuma), **cümlede boşluk** (kelimeyi bağlamda doğru biçimiyle üret), **eşleştirme** oyunu, **telaffuz** (Chrome'da konuşma tanıma). Yanlış yapılan kelimeler bugünkü kart tekrarına eklenir.
 - **📖 17 ders, 3 kurs** — *Nasıl öğrenilir?* (unutma eğrisi, test, aralık, karıştırma, üretme, uyku) · *Hafıza sarayı kursu* (9 ders) · *İleri teknikler* (anahtar kelime yöntemi, Major sistem, PAO, metin/tarih/formül). Her dersin sonunda mini test.
 - **🏛️ Saray kurucu** — Saraylar, duraklar, listeler; yürüyüş ve test modu; listeler için aralıklı tekrar. **Animasyonlu yürüyüş:** kıvrılan yolda durak durak yürüyen karakter, duraklarda beliren nesneler, otomatik yürüyüş; test modunda duraklar "?" ile gelir (sade görünüme tek dokunuşla geçilir, "hareketi azalt" ayarına uyar).
+- **🏰 Hazır saraylar** — Bedenim (10 durak), Kraliyet Sarayı, Korsan Adası, Uzay Üssü, İstanbul Turu (20'şer durak). Her oda çizimli ve birbirinden farklı; önce sarayı öğreten hatırlama oyunu, sonra listelerde oda içinde animasyonlu yürüyüş.
 - **📝 Boş sayfa** — Bir konuyu (kendi notun, bir deste ya da saray listesi) bakmadan yaz; uygulama kaynakla karşılaştırır, eksik cümleleri boşluk doldurma kartına çevirir, kaçırılan kartları bugüne alır; konuyu 1-3-7-14-30 gün aralıklarla yeniden yazdırır (Karpicke & Blunt, 2011).
 - **🎯 Antrenman** — Kelime, sayı (şekil sistemi veya kendi Major tablon), isim–yüz (çizimle üretilen yüzler), **Major sistem** (00–99 tablosu kurma, otomatik doğrulama ve öneriler, sayı↔kelime çevirme pratiği, tabloyu karta çevirme); yöntemsiz/sarayla karşılaştırma ve grafik.
 - **📅 6 haftalık plan** — Dresler ve ark. (2017) çalışmasındaki eğitim süresine göre günlük görevler.
@@ -40,6 +41,7 @@ js/imgdb.js         kart fotoğrafları (IndexedDB), küçültme
 js/cards.js         desteler, kart türleri (temel/boşluk/fotoğrafta gizleme), çalışma oturumu, istatistik
 js/safe.js          günlük otomatik kopya (son 7), kalıcı depolama isteği
 js/walkanim.js      animasyonlu saray yürüyüşü (SVG sahne)
+js/rooms.js         hazır saraylar: oda çizimleri, öğrenme oyunu, oda içi yürüyüş
 js/blurt.js         boş sayfa (serbest hatırlama) ve karşılaştırma
 js/coach.js         öğrenme koçu: günlük plan, kalıcı öğrenme ölçütü, haftalık rapor
 js/english.js       İngilizce merkezi: seviye testi, dikte, cümlede boşluk, eşleştirme, telaffuz
