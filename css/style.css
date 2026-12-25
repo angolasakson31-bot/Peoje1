@@ -472,3 +472,15 @@ svg.rm{display:block;width:100%;height:auto;border-radius:14px}
 .scene .rm-led{animation:rmLed 1.4s steps(2) infinite}@keyframes rmLed{50%{opacity:.25}}
 .rm-bolt{opacity:.5}.scene .rm-bolt{animation:rmBolt 4s linear infinite}@keyframes rmBolt{0%,86%,92%{opacity:0}88%,95%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.rm-in,.shake,#rm-w.moving text,.scene svg.rm *{animation:none!important}.rm-cam{transition:none}}
+/* ---------- 3B sahne ---------- */
+.g3w{position:relative;height:min(40dvh,420px);overflow:hidden;background:#15122e}
+.g3{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}.g3:active{cursor:grabbing}
+.g3l,.g3f,.g3s{position:absolute;inset:0;pointer-events:none}
+.g3f{background:#0f0c26;opacity:0;transition:opacity .3s}.g3f.on{opacity:1}
+.g3s{display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--gold2);font-weight:700}.g3s.on{display:flex}
+.g3s i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,217,134,.25);border-top-color:var(--gold2);animation:g3r .9s linear infinite}@keyframes g3r{to{transform:rotate(360deg)}}
+.g3t{position:absolute;left:0;top:0;white-space:nowrap;font-size:.74rem;font-weight:700;line-height:1.2;color:#fff;background:rgba(15,12,38,.78);border-radius:9px;padding:3px 7px}
+.g3t.q{font-size:.95rem;min-width:30px;text-align:center;color:var(--gold2)}.g3t.cur{background:var(--gold);color:#1b1630;box-shadow:0 0 0 4px rgba(255,211,77,.35)}
+.s3 .rm-deed:empty{display:none}.s3 .rm-head{overflow:hidden}.s3 .rm-head span{flex:1;margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-pic{display:block;width:100%;height:auto;aspect-ratio:16/11;object-fit:cover;border-radius:14px}
+#lb .rm-cap{min-height:6.2em}

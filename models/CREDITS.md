@@ -1,0 +1,146 @@
+# 3B model kaynakları
+
+Modeller web için sıkıştırıldı; bazıları sahnede yeniden renklendirildi. `vendor/three.min.js`: three.js, MIT.
+
+## CC BY 4.0 · Polyfork (https://polyfork.dev)
+Lisans: https://creativecommons.org/licenses/by/4.0/
+
+- `anchor.glb`: Admiralty Anchor — https://polyfork.dev/asset/admiralty-anchor-bd6882
+- `antenna.glb`: Rooftop Antenna Mast — https://polyfork.dev/asset/rooftop-antenna-mast-6e4944
+- `armchair.glb`: Armchair — https://polyfork.dev/asset/armchair-980c7c
+- `azalea.glb`: Azalea Bush — https://polyfork.dev/asset/azalea-bush-7bb14d
+- `balloon.glb`: Hot Air Balloon — https://polyfork.dev/asset/hot-air-balloon-a2a511
+- `banana.glb`: Banana — https://polyfork.dev/asset/banana-09c206
+- `bananaplant.glb`: Banana Plant — https://polyfork.dev/asset/banana-plant-978d7f
+- `barrel.glb`: Oak Barrel — https://polyfork.dev/asset/oak-barrel-b65311
+- `basin.glb`: Vanity Basin Unit — https://polyfork.dev/asset/vanity-basin-unit-3becd9
+- `bath.glb`: Bath — https://polyfork.dev/asset/bath-fad968
+- `bed.glb`: Bed — https://polyfork.dev/asset/bed-6e10e8
+- `bench.glb`: Alpine Bench — https://polyfork.dev/asset/alpine-bench-32fa62
+- `bicycle.glb`: City Bicycle — https://polyfork.dev/asset/city-bicycle-5b67d1
+- `bookshelf.glb`: Bookshelf — https://polyfork.dev/asset/bookshelf-5e881a
+- `bottles.glb`: Reagent Bottle Shelf — https://polyfork.dev/asset/reagent-bottle-shelf-8fd723
+- `boulder.glb`: Basalt Boulder — https://polyfork.dev/asset/basalt-boulder-a1929c
+- `brain.glb`: Brain Coral Head — https://polyfork.dev/asset/brain-coral-head-7db21a
+- `brazier.glb`: Dragonfire Brazier — https://polyfork.dev/asset/dragonfire-brazier-6bc2ce
+- `bucket.glb`: Wooden Teoke Bucket — https://polyfork.dev/asset/wooden-teoke-bucket-e65f35
+- `bush.glb`: Round Bush — https://polyfork.dev/asset/round-bush-cd2ac0
+- `butterfly.glb`: Butterfly — https://polyfork.dev/asset/butterfly-base
+- `cactus.glb`: Saguaro Cactus — https://polyfork.dev/asset/saguaro-cactus-6b27eb
+- `camel.glb`: Camel — https://polyfork.dev/asset/camel-base
+- `candle.glb`: Table Candle Lantern — https://polyfork.dev/asset/table-candle-lantern-a7b5af
+- `cannon.glb`: Deck Cannon — https://polyfork.dev/asset/deck-cannon-17849e
+- `canoe.glb`: Camp Canoe — https://polyfork.dev/asset/camp-canoe-c65d2a
+- `car.glb`: Town Car — https://polyfork.dev/asset/town-car-56eeb6
+- `carrot.glb`: Carrot — https://polyfork.dev/asset/carrot-1f7e61
+- `cat.glb`: Cat — https://polyfork.dev/asset/cat-base
+- `cauldron.glb`: Bubbling Tripod Cauldron — https://polyfork.dev/asset/bubbling-tripod-cauldron-124e15
+- `chair.glb`: Dining Chair — https://polyfork.dev/asset/dining-chair-530532
+- `chandelier.glb`: Crystal Chandelier — https://polyfork.dev/asset/crystal-chandelier-55d279
+- `cheese.glb`: Cheese Wedge — https://polyfork.dev/asset/cheese-wedge-a5c99b
+- `cherry.glb`: Cherry Blossom Tree — https://polyfork.dev/asset/cherry-blossom-tree-3f7ab7
+- `chest.glb`: Overflowing Treasure Chest — https://polyfork.dev/asset/overflowing-treasure-chest-3d6ee0
+- `chicken.glb`: Chicken — https://polyfork.dev/asset/chicken-base
+- `chili.glb`: Chili Pepper — https://polyfork.dev/asset/chili-pepper-3d7469
+- `chocofountain.glb`: Chocolate Fountain — https://polyfork.dev/asset/chocolate-fountain-5d6fa7
+- `chocolate.glb`: Chocolate Bar — https://polyfork.dev/asset/chocolate-bar-284f07
+- `coral1.glb`: Pillar Coral Colony — https://polyfork.dev/asset/pillar-coral-colony-9336e9
+- `coral2.glb`: Coral Pinnacle — https://polyfork.dev/asset/coral-pinnacle-0d9756
+- `corn.glb`: Corn Cob — https://polyfork.dev/asset/corn-cob-769fd8
+- `cow.glb`: Cow — https://polyfork.dev/asset/cow-base
+- `crab.glb`: Reef crab — https://polyfork.dev/asset/reef-crab-base
+- `crown.glb`: Crown — https://polyfork.dev/asset/crown-a294ce
+- `crystals.glb`: Crystal Cluster — https://polyfork.dev/asset/crystal-cluster-78f2d7
+- `curtain.glb`: Curtain Panel — https://polyfork.dev/asset/curtain-panel-ee2ed9
+- `dagger.glb`: Jewelled Dagger — https://polyfork.dev/asset/jewelled-dagger-38f556
+- `desk.glb`: Office Desk — https://polyfork.dev/asset/office-desk-021eb3
+- `dolphin.glb`: Dolphin — https://polyfork.dev/asset/dolphin-base
+- `door.glb`: Door Set — https://polyfork.dev/asset/door-set-single-swing-d50024
+- `dragon.glb`: Red fire dragon — https://polyfork.dev/asset/red-fire-dragon-base
+- `driftwood.glb`: Driftwood Log — https://polyfork.dev/asset/driftwood-log-89a68f
+- `elephant.glb`: Elephant — https://polyfork.dev/asset/elephant-base
+- `emerald.glb`: Cut Emerald — https://polyfork.dev/asset/cut-emerald-74d180
+- `feather.glb`: Fallen Bird Feather — https://polyfork.dev/asset/fallen-bird-feather-ffbc11
+- `fern.glb`: Fern Clump — https://polyfork.dev/asset/fern-clump-90ff4b
+- `fisher.glb`: Fisherman in Waders — https://polyfork.dev/asset/fisherman-in-waders-6dc25e
+- `flask.glb`: Alchemy Flask — https://polyfork.dev/asset/alchemy-flask-b1b4fb
+- `floorlamp.glb`: Floor Lamp — https://polyfork.dev/asset/floor-lamp-f0ba3f
+- `flowerbed.glb`: Flower Bed — https://polyfork.dev/asset/flower-bed-708e73
+- `fridge.glb`: Fridge Freezer — https://polyfork.dev/asset/fridge-freezer-fb9b5a
+- `frog.glb`: Frog — https://polyfork.dev/asset/frog-base
+- `glowshroom.glb`: Glowing Bonnet Mushroom — https://polyfork.dev/asset/glowing-bonnet-mushroom-13f518
+- `goldheap.glb`: Coin Hoard Heap — https://polyfork.dev/asset/coin-hoard-heap-07b6e4
+- `goldmound.glb`: Gold Hoard Mound — https://polyfork.dev/asset/gold-hoard-mound-d0a2be
+- `grapes.glb`: Grapes — https://polyfork.dev/asset/grapes-e7ddb2
+- `guitar.glb`: Guitar — https://polyfork.dev/asset/guitar-b013ee
+- `gull.glb`: Herring gull — https://polyfork.dev/asset/herring-gull-base
+- `horse.glb`: Horse — https://polyfork.dev/asset/horse-base
+- `icecream.glb`: Ice Cream Cone — https://polyfork.dev/asset/ice-cream-cone-9d3d4b
+- `jelly.glb`: Jellyfish — https://polyfork.dev/asset/jellyfish-base
+- `kid.glb`: Kid in a puffy coat — https://polyfork.dev/asset/kid-in-a-puffy-coat-base
+- `knife.glb`: Knife — https://polyfork.dev/asset/knife-3d7947
+- `knight.glb`: Standing Knight Statue — https://polyfork.dev/asset/standing-knight-statue-8bdcc9
+- `koi.glb`: Koi — https://polyfork.dev/asset/koi-base
+- `lamppost.glb`: Colonial Lamp Post — https://polyfork.dev/asset/colonial-lamp-post-eb85f8
+- `lighthouse.glb`: Old Lighthouse — https://polyfork.dev/asset/old-lighthouse-48ca6c
+- `lion.glb`: Lion — https://polyfork.dev/asset/lion-base
+- `loco.glb`: Tank Steam Locomotive — https://polyfork.dev/asset/tank-steam-locomotive-314bb1
+- `mailbox.glb`: Mailbox — https://polyfork.dev/asset/mailbox-8e36e8
+- `man.glb`: Audience gentleman — https://polyfork.dev/asset/audience-gentleman-base
+- `microscope.glb`: Research Microscope — https://polyfork.dev/asset/research-microscope-77ce04
+- `mirror.glb`: Dressing Mirror — https://polyfork.dev/asset/dressing-mirror-7c0871
+- `monitor.glb`: Desk Monitor — https://polyfork.dev/asset/desk-monitor-32cfce
+- `mushrooms.glb`: Giant Mushroom Cluster — https://polyfork.dev/asset/giant-mushroom-cluster-868de6
+- `octopus.glb`: Octopus — https://polyfork.dev/asset/octopus-base
+- `oven.glb`: Clay Bread Oven — https://polyfork.dev/asset/clay-bread-oven-860b06
+- `owl.glb`: Owl — https://polyfork.dev/asset/owl-base
+- `ox.glb`: Ox — https://polyfork.dev/asset/ox-base
+- `palm.glb`: Palm Tree — https://polyfork.dev/asset/palm-tree-a307da
+- `parrot.glb`: Parrot — https://polyfork.dev/asset/parrot-base
+- `piano.glb`: Lounge Grand Piano — https://polyfork.dev/asset/lounge-grand-piano-e98c92
+- `pigeon.glb`: Pigeon — https://polyfork.dev/asset/pigeon-base
+- `pineapple.glb`: Pineapple — https://polyfork.dev/asset/pineapple-bb287a
+- `pizza.glb`: Pizza Slice — https://polyfork.dev/asset/pizza-slice-ddfb9d
+- `plant.glb`: Floor Houseplant — https://polyfork.dev/asset/floor-houseplant-8fad17
+- `pool.glb`: Resort Pool Basin — https://polyfork.dev/asset/resort-pool-basin-a98472
+- `pouch.glb`: Coin Pouch — https://polyfork.dev/asset/coin-pouch-be4dd8
+- `rabbit.glb`: Rabbit — https://polyfork.dev/asset/rabbit-base
+- `rat.glb`: Rat — https://polyfork.dev/asset/rat-base
+- `robot.glb`: Combat Robot — https://polyfork.dev/asset/combat-robot-17a943
+- `rocket.glb`: Toy Rocket — https://polyfork.dev/asset/toy-rocket-e51241
+- `rug.glb`: Area Rug — https://polyfork.dev/asset/area-rug-5c56e2
+- `sailboat.glb`: Caique Fishing Boat — https://polyfork.dev/asset/caique-fishing-boat-262c24
+- `shark.glb`: Reef shark — https://polyfork.dev/asset/reef-shark-base
+- `sheep.glb`: Sheep — https://polyfork.dev/asset/sheep-base
+- `shells.glb`: Shell Scatter — https://polyfork.dev/asset/shell-scatter-6d36b7
+- `shield.glb`: Shield — https://polyfork.dev/asset/shield-24b9f0
+- `shipwheel.glb`: Ship's Wheel — https://polyfork.dev/asset/ship-s-wheel-7e7426
+- `sink.glb`: Kitchen Sink — https://polyfork.dev/asset/kitchen-sink-7ea438
+- `skateboard.glb`: Skateboard — https://polyfork.dev/asset/skateboard-667a82
+- `skullbones.glb`: Skull and Bone Scatter — https://polyfork.dev/asset/skull-and-bone-scatter-3dea4c
+- `sofa.glb`: Sofa — https://polyfork.dev/asset/sofa-9c0e7e
+- `spider.glb`: Tarantula — https://polyfork.dev/asset/tarantula-base
+- `stairs.glb`: Exterior Staircase Run — https://polyfork.dev/asset/exterior-staircase-run-4e34ea
+- `stall.glb`: Market Stall — https://polyfork.dev/asset/market-stall-94937d
+- `starfish.glb`: Starfish — https://polyfork.dev/asset/starfish-772749
+- `stove.glb`: Built-In Oven Housing — https://polyfork.dev/asset/built-in-oven-housing-d292c6
+- `swimmer.glb`: Swimmer in a Wetsuit — https://polyfork.dev/asset/swimmer-in-a-wetsuit-9fca8f
+- `throne.glb`: Looted Gilded Throne — https://polyfork.dev/asset/looted-gilded-throne-008fc3
+- `toilet.glb`: Toilet — https://polyfork.dev/asset/toilet-2edbd9
+- `tomato.glb`: Tomato — https://polyfork.dev/asset/tomato-05e480
+- `torch.glb`: Torch Stake — https://polyfork.dev/asset/torch-stake-d82a2c
+- `tram.glb`: City Tram — https://polyfork.dev/asset/city-tram-0d092d
+- `tree.glb`: Broad Canopy Shade Tree — https://polyfork.dev/asset/broad-canopy-shade-tree-e7c4a2
+- `treefern.glb`: Tree Fern — https://polyfork.dev/asset/tree-fern-78320e
+- `tv.glb`: Flat Screen Television — https://polyfork.dev/asset/flat-screen-television-97b1f3
+- `umbrella.glb`: Bangasa Paper Umbrella — https://polyfork.dev/asset/bangasa-paper-umbrella-402f7b
+- `vine.glb`: Hanging Vine Run — https://polyfork.dev/asset/hanging-vine-run-4184f3
+- `wallart.glb`: Framed Wall Art — https://polyfork.dev/asset/framed-wall-art-d2c8a2
+- `wardrobe.glb`: Wardrobe — https://polyfork.dev/asset/wardrobe-f3b2f2
+- `watermelon.glb`: Watermelon Slice — https://polyfork.dev/asset/watermelon-slice-bd255f
+- `workbench.glb`: Alchemy Workbench — https://polyfork.dev/asset/alchemy-workbench-117b73
+
+## CC0 1.0 (kamu malı)
+
+- `alien.glb`: nf_alien_big
+- `dish.glb`: nf_satellite_dish

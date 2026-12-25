@@ -2,7 +2,7 @@
 
 Öğrenme araştırmalarının en güçlü bulduğu yöntemleri tek bir mobil sitede toplar: **kendini test etmek**, **aralıklı tekrar (FSRS)**, **hafıza sarayı** ve diğer hafıza teknikleri. Her şeyi öğrenmek için kullanılabilir: İngilizce kelime, sınav konuları, isimler, sayılar, görsel kataloglar.
 
-**Site:** https://angolasakson31-bot.github.io/Peoje1/
+**Site:** https://angolasakson31-bot.github.io/hafiza-sarayi/
 
 ## Neler var?
 
@@ -40,8 +40,14 @@ js/srs.js           FSRS-5 aralıklı tekrar zamanlayıcısı
 js/imgdb.js         kart fotoğrafları (IndexedDB), küçültme
 js/cards.js         desteler, kart türleri (temel/boşluk/fotoğrafta gizleme), çalışma oturumu, istatistik
 js/safe.js          günlük otomatik kopya (son 7), kalıcı depolama isteği
-js/walkanim.js      animasyonlu saray yürüyüşü (SVG sahne)
-js/rooms.js         hazır saraylar: oda çizimleri, öğrenme oyunu, oda içi yürüyüş
+js/walkanim.js      yol üzerinde yürüyüş (3B desteklenmezse kullanılan SVG sahne)
+js/rooms.js         hazır saraylar: durak adları ve olayları, öğrenme oyunu, SVG yedek çizimler
+js/3d/motor.js      3B sahne: kamera uçuşu, kelime kartı, etiketler, performans ayarı
+js/3d/odalar.js     17 oda ve 90 durağın 3B canlandırması, kendi sarayın için ev odaları
+js/3d/kit.js        model yükleme, ışık, gökyüzü, su, parçacıklar
+models/             3B modeller (kaynak ve lisanslar: models/CREDITS.md)
+vendor/three.min.js three.js (MIT), yalnızca kullanılan parçalar
+img/rooms/          oda önizlemeleri
 js/blurt.js         boş sayfa (serbest hatırlama) ve karşılaştırma
 js/coach.js         öğrenme koçu: günlük plan, kalıcı öğrenme ölçütü, haftalık rapor
 js/english.js       İngilizce merkezi: seviye testi, dikte, cümlede boşluk, eşleştirme, telaffuz
@@ -53,7 +59,7 @@ manifest.webmanifest, icon.svg, icons/ (PNG uygulama ikonları)
 ## Yayınlama (GitHub Pages)
 
 Settings → Pages → Source: **Deploy from a branch** → Branch: **main** / **(root)** → Save.
-Birkaç dakika sonra site `https://angolasakson31-bot.github.io/Peoje1/` adresinde açılır (adres büyük/küçük harfe duyarlıdır).
+Birkaç dakika sonra site `https://angolasakson31-bot.github.io/hafiza-sarayi/` adresinde açılır (adres büyük/küçük harfe duyarlıdır).
 
 ## Kaynaklar
 

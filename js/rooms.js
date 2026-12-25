@@ -246,12 +246,36 @@ function create(host, stops, ks, tpl){
       if(state === "shown") g.querySelector(".wa-itxt").textContent = t.length > 14 ? t.slice(0, 13) + "…" : t; },
     mark(i, ok){ marks[i] = ok; paintMark(i); }, destroy(){ clearTimeout(tm); } };
 }
+/* ---------- 3B sahneler (js/3d): WebGL yoksa ya da modeller inemezse alttaki SVG sahneler devreye girer ---------- */
+let can3, mod3;
+const has3 = () => { if(can3 === undefined) try { const c = document.createElement("canvas").getContext("webgl2"); can3 = !!c; if(c) c.getExtension("WEBGL_lose_context")?.loseContext(); } catch(e){ can3 = false; } return can3; };
+const load3 = () => mod3 || (mod3 = import("./3d/motor.js").catch(e => { mod3 = null; throw e; }));
+/* modelleri önceden indir ki sonra çevrimdışı da çalışsın */
+const keep3 = t => { if(has3()) load3().then(async M => { for(const n of M.names(t)) await fetch(`models/${n}.glb`).catch(() => {}); }).catch(() => {}); };
+/* evdeki gibi kendi durakların: beşer beşer odalara böl */
+const home = p => ({icon: "🏠", custom: true, rooms: Array.from({length: Math.ceil(p.loci.length / 5)}, (_, v) => ({custom: true, v, name: p.name, items: p.loci.slice(v * 5, v * 5 + 5).map(l => ({n: l.name, e: WalkAnim.spotEmoji(l.name), d: ""}))}))});
+function create3(host, stops, ks, tpl, back){
+  let sc = null, dead = false, last = null; const q = [], marks = {}; host.innerHTML = `<div class="g3w"><div class="g3s on"><i></i>Saray kuruluyor…</div></div>`; host.classList.add("s3");
+  const run = () => { q.splice(0).forEach(([n, a]) => sc[n](...a)); };
+  const fail = () => { if(dead) return; if(sc) sc.destroy(); host.classList.remove("s3"); host.innerHTML = ""; sc = back(); Object.entries(marks).forEach(([i, ok]) => sc.mark(+i, ok)); if(last) sc.moveTo(...last); q.length = 0; };
+  load3().then(M => { if(dead || !host.isConnected) return; sc = M.walk(host, stops, ks, tpl, t => WalkAnim.itemEmoji(t), fail); run(); }).catch(fail);
+  const call = (n, a) => { if(sc) sc[n](...a); else q.push([n, a]); };
+  return {moveTo(...a){ last = a; call("moveTo", a); }, jump(...a){ last = a; call("jump", a); }, bubble(...a){ call("bubble", a); }, mark(i, ok){ marks[i] = ok; call("mark", [i, ok]); }, destroy(){ dead = true; if(sc) sc.destroy(); }};
+}
 /* saray hazır bir saraysa ve her durağın odadaki yeri belliyse oda sahnesi, değilse yol sahnesi */
 function scene(host, stops, palace, locIds){
+  const old = () => scene2(host, stops, palace, locIds); if(!palace || !has3()) return old();
+  const t = P.find(t => t.id === palace.tpl), by = {}; if(t) for(const l of palace.loci) if(l.k != null) by[l.id] = l.k;
+  if(t && locIds.every(id => by[id] !== undefined)) return create3(host, stops, locIds.map(id => by[id]), t, old);
+  const ks = locIds.map(id => palace.loci.findIndex(l => l.id === id)); return ks.every(k => k >= 0) ? create3(host, stops, ks, home(palace), old) : old();
+}
+function scene2(host, stops, palace, locIds){
   const tpl = palace && P.find(t => t.id === palace.tpl), by = {}; if(tpl) for(const l of palace.loci) if(l.k != null) by[l.id] = l.k;
   const ks = locIds.map(id => by[id]);
   return tpl && ks.every(k => k !== undefined) ? create(host, stops, ks, tpl) : WalkAnim.create(host, stops);
 }
+/* oda önizlemesi: 3B sahneden önceden çekilmiş kare */
+const pic = (t, i) => `<img class="rm-pic" src="img/rooms/${t.id}-${i + 1}.webp" alt="${t.rooms[i].name}" width="640" height="440" loading="lazy">`;
 window.ROOMS = {list: P, count, flat, svg, scene};
 
 /* ---------- ekranlar ---------- */
@@ -260,18 +284,47 @@ window.installRooms = function(H){
   const mine = id => S().palaces.find(p => p.tpl === id);
   function gallery(){
     view(`<a href="#/saray" class="muted">← Saraylar</a><h1>Hazır saraylar</h1>
-      <p class="muted">Seç, 5–8 dakikada öğren, sonra içine istediğin listeyi yerleştir. Her odanın ışığı, rengi ve yerleşimi farklı; her durakta tuhaf ve hareketli bir olay var, çünkü sıradan olan unutulur.</p>
-      ${P.map(t => { const m = mine(t.id); return `<div class="card rm-card">${svg(t.rooms[0])}<div class="spread" style="margin-top:12px"><h3 style="margin:0">${t.icon} ${t.name}</h3><span class="tag">${count(t)} durak</span></div>
+      <p class="muted">Seç, 5–8 dakikada öğren, sonra içine istediğin listeyi yerleştir. Her odanın ışığı, rengi ve yerleşimi farklı; her durakta tuhaf ve hareketli bir olay var, çünkü sıradan olan unutulur. Odalar üç boyutlu: parmağınla sürükleyip etrafa bakabilirsin.</p>
+      ${P.map(t => { const m = mine(t.id); return `<div class="card rm-card">${pic(t, 0)}<div class="spread" style="margin-top:12px"><h3 style="margin:0">${t.icon} ${t.name}</h3><span class="tag">${count(t)} durak</span></div>
         <p class="muted" style="margin:.3em 0 10px">${t.desc}</p>${m ? `<a class="btn block" href="#/saray/${m.id}">✓ Eklendi, aç</a>` : `<button class="btn primary block" data-act="add" data-id="${t.id}">+ Ekle ve öğren</button>`}</div>`; }).join("")}
       <div class="card"><h3>Hangisini, ne için?</h3><ul class="muted" style="margin:0;padding-left:1.2em">
         <li><b>İlk kez deniyorsan</b> Bedenim ile başla: 10 durak, 2 dakika.</li>
         <li><b>Kalıcı bilgiye</b> tek bir saray ayır ve içine başka liste koyma. Aynı duraklarda eski ve yeni görüntüler karışabilir.</li>
-        <li><b>Günlük listeler</b> (alışveriş, yapılacaklar) için ayrı bir saray kullan. Birkaç gün tekrar etmeyince görüntüler solar, saray yeniden kullanılabilir.</li></ul></div>`,
+        <li><b>Günlük listeler</b> (alışveriş, yapılacaklar) için ayrı bir saray kullan. Birkaç gün tekrar etmeyince görüntüler solar, saray yeniden kullanılabilir.</li></ul></div>
+      <p class="muted center" style="font-size:.8rem">3B modeller: <a href="https://polyfork.dev" target="_blank" rel="noopener">Polyfork</a> (CC BY 4.0), Quaternius ve Kenney (CC0) · <a href="models/CREDITS.md" target="_blank">tam liste</a> · three.js (MIT)</p>`,
     { add(b){ const t = P.find(x => x.id === b.dataset.id); if(!t || mine(t.id)) return;
-        const p = {id: uid(), name: t.name, tpl: t.id, loci: flat(t).map((f, k) => ({id: uid() + k, name: f.it.n, k}))}; S().palaces.push(p); H.save(); location.hash = "#/ogren/" + p.id; } });
+        const p = {id: uid(), name: t.name, tpl: t.id, loci: flat(t).map((f, k) => ({id: uid() + k, name: f.it.n, k}))}; S().palaces.push(p); H.save(); keep3(t); location.hash = "#/ogren/" + p.id; } });
   }
-  /* Öğren: her odayı gez, sonra nesneleri hatırlayıp yerine koy */
-  function learn(pid){
+  /* 3B öğrenme: tek sahne açık kalır; gez → tamamı → hatırla */
+  function learn3(M, pid, p, t){
+    let ri = 0, i = -1, k = 0, errs = 0, hide, busy = true; const acts = {};
+    view(`<a href="#/saray/${pid}" class="muted">← ${esc(p.name)}</a><div class="spread"><h1 id="lh" style="margin:.2em 0"></h1><small class="muted" id="ls"></small></div><div class="scene" id="l3"></div><div id="lb"></div>`, acts);
+    const st = new M.Stage($("#l3")), room = () => t.rooms[ri], put = (s, h) => { $("#ls").textContent = (t.rooms.length > 1 ? `Oda ${ri+1}/${t.rooms.length} · ` : "") + s; $("#lb").innerHTML = h; };
+    const cap = (h, b) => `<p class="rm-cap" id="rc">${h}</p><button class="btn primary block" data-act="nx" ${busy ? "disabled" : ""}>${b}</button>`;
+    async function enter(){ i = -1; busy = true; $("#lh").textContent = room().name; const intro = () => put("gez", cap(`<b>${room().name}</b>Şöyle bir bak: renkler, ışık, sesler. Parmağınla sürükleyerek etrafa bakabilirsin.`, "Duraklara yaklaş →")); intro();
+      try { if(!await st.room(room())) return; } catch(e){ if(!st.dead){ st.close(); learn2(pid); } return; }
+      busy = false; if(!$("#l3")) return; intro(); st.overview(1800); const nx = t.rooms[ri + 1]; if(nx) M.warm(nx); }
+    acts.nx = () => { if(busy) return; const L = room().items; if(i < L.length - 1){ i++; const it = L[i]; st.go(i); put("gez", cap(`<small>${i+1}/${L.length}</small><b>${it.n}</b>${it.d}.`, i < L.length - 1 ? "Sonraki →" : "Odanın tamamı →")); } else whole(); };
+    function whole(){ const r = room(); st.veil(new Set(), -1); st.overview(); st.labels(true);
+      put("tamamı", `<p style="font-size:1.05rem">📖 ${r.story}</p><button class="btn primary block" data-act="go">Hazırım, nesneleri sakla →</button><p class="muted">Gözünü kapat ve ${r.bg === "body" ? "vücudunu baştan ayağa" : "odayı 1'den 5'e"} bir kez gez; sesleri duy, kokuları al. Hazır olunca nesneler kaybolacak.</p>`); }
+    const ask = () => { $("#rp").innerHTML = `<b>${k+1}. durakta</b> ne vardı?`; };
+    acts.go = () => { const L = room().items; k = 0; hide = new Set(L.map((_, j) => j)); st.overview(700); st.veil(hide, 0);
+      put("hatırla", `<p id="rp" class="center"></p><div class="chips rm-tray">${shuffle(L.map((_, j) => j)).map(j => `<button class="chip" data-act="pick" data-i="${j}">${L[j].e} ${L[j].n}</button>`).join("")}</div><button class="btn ghost block" style="margin-top:14px" data-act="back">Odaya tekrar bak</button>`); ask(); };
+    acts.back = whole;
+    acts.pick = b => { const j = +b.dataset.i; if(j !== k){ errs++; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); return; }
+      hide.delete(j); b.disabled = true; k++; st.mark(j, true); st.veil(new Set(hide), k); if(hide.size) return ask();
+      $("#rp").innerHTML = `<b style="color:var(--green)">✓ Oda tamam</b>`; $(".rm-tray").innerHTML = `<button class="btn primary block" data-act="next">${ri < t.rooms.length - 1 ? "Sonraki oda →" : "Bitir ✓"}</button>`; };
+    acts.next = () => { if(ri < t.rooms.length - 1){ ri++; enter(); } else done(p, t, errs); };
+    enter();
+  }
+  function done(p, t, errs){ p.learned = Date.now(); H.save(); H.markActive();
+    view(`<div class="stage" style="min-height:auto"><div class="big">${t.icon}</div><h2>${esc(p.name)} artık senin</h2><p class="muted">${count(t)} durak · ${errs ? errs + " yanlış" : "hatasız"}. ${errs > 3 ? "Yarın bir kez daha öğrenme turu yap; saray oturunca listeler çok daha kolay yerleşir." : "İstersen bir de gözün kapalı, sondan başa yürü."}</p></div>
+      <a class="btn primary block" href="#/liste/yeni/${p.id}">+ İlk listeni yerleştir</a><a class="btn block" href="#/ogren/${p.id}">↻ Tekrar öğren</a><a class="btn block" href="#/saray/${p.id}">Saraya git</a>`); }
+  function learn(pid){ const p = S().palaces.find(x => x.id === pid), t = p && P.find(x => x.id === p.tpl); if(!t || !has3()) return learn2(pid);
+    view(`<a href="#/saray/${pid}" class="muted">← ${esc(p.name)}</a><div class="scene s3" id="l3"><div class="g3w"><div class="g3s on"><i></i>Saray kuruluyor…</div></div></div>`); const h = location.hash;
+    load3().then(M => { if(location.hash === h && $("#l3")) learn3(M, pid, p, t); }).catch(() => { if(location.hash === h) learn2(pid); }); }
+  /* SVG yedeği. Öğren: her odayı gez, sonra nesneleri hatırlayıp yerine koy */
+  function learn2(pid){
     const p = S().palaces.find(x => x.id === pid), t = p && P.find(x => x.id === p.tpl); if(!t){ location.hash = "#/saray"; return; }
     let ri = 0, errs = 0;
     const head = s => `<a href="#/saray/${pid}" class="muted">← ${esc(p.name)}</a><div class="spread"><h1 style="margin:.2em 0">${t.rooms[ri].name}</h1><small class="muted">${t.rooms.length > 1 ? `Oda ${ri+1}/${t.rooms.length} · ` : ""}${s}</small></div>`;
@@ -294,14 +347,12 @@ window.installRooms = function(H){
           $(".rm-tray").innerHTML = `<button class="btn primary block" data-act="next">${ri < t.rooms.length - 1 ? "Sonraki oda →" : "Bitir ✓"}</button>`; },
         next(){ if(ri < t.rooms.length - 1){ ri++; tour(); } else end(); } });
       const paint = () => { $("#rq").innerHTML = svg(r, {labels: true, hide}); const o = $(`#rq [data-o="${k}"]`); if(o) o.classList.add("cur"); $("#rp").innerHTML = `<b>${k+1}. durakta</b> ne vardı?`; }; paint(); }
-    function end(){ p.learned = Date.now(); H.save(); H.markActive();
-      view(`<div class="stage" style="min-height:auto"><div class="big">${t.icon}</div><h2>${esc(p.name)} artık senin</h2><p class="muted">${count(t)} durak · ${errs ? errs + " yanlış" : "hatasız"}. ${errs > 3 ? "Yarın bir kez daha öğrenme turu yap; saray oturunca listeler çok daha kolay yerleşir." : "İstersen bir de gözün kapalı, sondan başa yürü."}</p></div>
-        <a class="btn primary block" href="#/liste/yeni/${pid}">+ İlk listeni yerleştir</a><a class="btn block" href="#/ogren/${pid}">↻ Tekrar öğren</a><a class="btn block" href="#/saray/${pid}">Saraya git</a>`); }
+    const end = () => done(p, t, errs);
     tour();
   }
   /* saray sayfasının üstüne: oda önizlemeleri */
   H.roomsHTML = p => { const t = P.find(x => x.id === p.tpl); if(!t) return "";
-    return `<div class="rm-strip">${t.rooms.map(r => `<figure>${svg(r)}<figcaption>${r.name}</figcaption></figure>`).join("")}</div>
+    return `<div class="rm-strip">${t.rooms.map((r, ri) => `<figure>${pic(t, ri)}<figcaption>${r.name}</figcaption></figure>`).join("")}</div>
       <a class="btn ${p.learned ? "" : "primary"} block" style="margin-bottom:10px" href="#/ogren/${p.id}">🎓 ${p.learned ? "Sarayı tekrar öğren" : `Önce sarayı öğren (${t.rooms.length > 1 ? "5–8" : "2"} dk)`}</a>`; };
   return [[/^#\/saray\/hazir$/, gallery], [/^#\/ogren\/([\w-]+)$/, m => learn(m[1])]];
 };
